@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Entschädigungs- & Steuerrechner Kommunalpolitik</title>
+  <title>Entschädigungs- &amp; Steuerrechner Kommunalpolitik</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
@@ -15,13 +15,136 @@
 <div class="max-w-2xl mx-auto space-y-6">
 
   <header class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm text-center">
-    <h1 class="text-xl md:text-2xl font-extrabold text-slate-800">Mandatsentschädigungs- & Nettorechner</h1>
-    <p class="text-xs text-slate-500 mt-1">Stadt Hameln • Ortsrat • Kreistag Hameln-Pyrmont</p>
+    <h1 class="text-xl md:text-2xl font-extrabold text-slate-800">Mandatsentschädigungs- &amp; Nettorechner</h1>
+    <p class="text-xs text-slate-500 mt-1">Stadt Hameln (Satzung ab 01.01.2027) • Ortsrat • Kreistag Hameln-Pyrmont</p>
     <div class="mt-3 inline-flex items-center gap-2 bg-blue-50 text-blue-700 px-4 py-1.5 rounded-full text-sm font-semibold border border-blue-100">
       <span>Abgeordnete/r:</span>
       <input type="text" id="username" value="Name einfügen" class="bg-transparent border-b-2 border-blue-600 font-bold text-blue-800 text-center outline-none px-1 py-0.5 focus:border-blue-800 transition" oninput="berechneUndSpeichere()">
     </div>
   </header>
+
+  <!-- AUSKLAPPBARE KONFIGURATION FÜR AKTUELLE WERTE & BETRÄGE -->
+  <details id="tarife_panel" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+    <summary class="cursor-pointer select-none px-6 py-4 font-bold text-sm text-slate-800 flex items-center justify-between hover:bg-slate-50 transition">
+      <span>⚙️ Sätze &amp; Beträge anpassen (für aktuelle Änderungen)</span>
+      <span class="text-xs font-semibold text-blue-600">Ein-/Ausklappen</span>
+    </summary>
+    <div class="px-6 pb-6 pt-2 border-t border-slate-100 space-y-5 text-xs">
+      <p class="text-slate-500">
+        Hier kannst du aktuelle Satzungen, Pauschalen oder Steuerfreibeträge eintragen. Änderungen wirken sofort auf die Berechnung und bleiben im Browser gespeichert.
+      </p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+        <div>
+          <label for="cfg_freibetrag" class="block font-semibold text-slate-700 mb-1">Steuerfreibetrag § 3 Nr. 12 (€/Monat):</label>
+          <input type="number" id="cfg_freibetrag" step="1" min="0" oninput="aktualisiereTarife()" class="w-full p-2 rounded-lg border border-slate-300 bg-white font-semibold">
+        </div>
+        <div>
+          <label for="cfg_max_stundenlohn" class="block font-semibold text-slate-700 mb-1">Max. Verdienstausfall (€/Std.):</label>
+          <input type="number" id="cfg_max_stundenlohn" step="0.5" min="0" oninput="aktualisiereTarife()" class="w-full p-2 rounded-lg border border-slate-300 bg-white font-semibold">
+        </div>
+      </div>
+
+      <!-- Stadtrat Tarife -->
+      <div class="space-y-2">
+        <div class="font-bold text-slate-800">Stadt Hameln (Stadtrat)</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="cfg_stadt_rat" class="block text-slate-600 mb-0.5">Ratsmitglied (€)</label>
+            <input type="number" id="cfg_stadt_rat" step="1" min="0" oninput="aktualisiereTarife()" class="w-full p-2 rounded-lg border border-slate-300">
+          </div>
+          <div>
+            <label for="cfg_stadt_vorsitz" class="block text-slate-600 mb-0.5">Ausschuss- / Ratsvorsitz (€)</label>
+            <input type="number" id="cfg_stadt_vorsitz" step="1" min="0" oninput="aktualisiereTarife()" class="w-full p-2 rounded-lg border border-slate-300">
+          </div>
+          <div>
+            <label for="cfg_stadt_va" class="block text-slate-600 mb-0.5">Mitglied Verwaltungsausschuss (€)</label>
+            <input type="number" id="cfg_stadt_va" step="1" min="0" oninput="aktualisiereTarife()" class="w-full p-2 rounded-lg border border-slate-300">
+          </div>
+          <div>
+            <label for="cfg_stadt_fraktion" class="block text-slate-600 mb-0.5">Fraktionsvorsitz / Stv. Bürgermeister (€)</label>
+            <input type="number" id="cfg_stadt_fraktion" step="1" min="0" oninput="aktualisiereTarife()" class="w-full p-2 rounded-lg border border-slate-300">
+          </div>
+          <div>
+            <label for="cfg_stadt_fahrt_std" class="block text-slate-600 mb-0.5">Fahrtkosten Standard (€)</label>
+            <input type="number" id="cfg_stadt_fahrt_std" step="1" min="0" oninput="aktualisiereTarife()" class="w-full p-2 rounded-lg border border-slate-300">
+          </div>
+          <div>
+            <label for="cfg_stadt_fahrt_sonder" class="block text-slate-600 mb-0.5">Fahrtkosten Sonderfunktion (€)</label>
+            <input type="number" id="cfg_stadt_fahrt_sonder" step="1" min="0" oninput="aktualisiereTarife()" class="w-full p-2 rounded-lg border border-slate-300">
+          </div>
+          <div class="sm:col-span-2">
+            <label for="cfg_stadt_digital" class="block text-slate-600 mb-0.5">Digitalpauschale Stadt (€/Monat)</label>
+            <input type="number" id="cfg_stadt_digital" step="1" min="0" oninput="aktualisiereTarife()" class="w-full p-2 rounded-lg border border-slate-300">
+          </div>
+        </div>
+      </div>
+
+      <!-- Ortsrat Tarife -->
+      <div class="space-y-2">
+        <div class="font-bold text-slate-800">Ortsrat &amp; Ortsvorsteher</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="cfg_ort_mitglied" class="block text-slate-600 mb-0.5">Ortsratsmitglied (€)</label>
+            <input type="number" id="cfg_ort_mitglied" step="1" min="0" oninput="aktualisiereTarife()" class="w-full p-2 rounded-lg border border-slate-300">
+          </div>
+          <div>
+            <label for="cfg_ort_fraktion" class="block text-slate-600 mb-0.5">Fraktionsvorsitz Ortsrat (€)</label>
+            <input type="number" id="cfg_ort_fraktion" step="1" min="0" oninput="aktualisiereTarife()" class="w-full p-2 rounded-lg border border-slate-300">
+          </div>
+          <div>
+            <label for="cfg_ort_stv" class="block text-slate-600 mb-0.5">Stellv. Ortsbürgermeister/in (€)</label>
+            <input type="number" id="cfg_ort_stv" step="1" min="0" oninput="aktualisiereTarife()" class="w-full p-2 rounded-lg border border-slate-300">
+          </div>
+          <div>
+            <label for="cfg_ort_vorsteher" class="block text-slate-600 mb-0.5">Ortsvorsteher/in / Ortsbeauftragte/r (€)</label>
+            <input type="number" id="cfg_ort_vorsteher" step="1" min="0" oninput="aktualisiereTarife()" class="w-full p-2 rounded-lg border border-slate-300">
+          </div>
+          <div class="sm:col-span-2">
+            <label for="cfg_ort_bgm" class="block text-slate-600 mb-0.5">Ortsbürgermeister/in (€)</label>
+            <input type="number" id="cfg_ort_bgm" step="1" min="0" oninput="aktualisiereTarife()" class="w-full p-2 rounded-lg border border-slate-300">
+          </div>
+        </div>
+      </div>
+
+      <!-- Kreistag Tarife -->
+      <div class="space-y-2">
+        <div class="font-bold text-slate-800">Kreistag Hameln-Pyrmont (bei Bedarf anpassen)</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="cfg_kreis_abg" class="block text-slate-600 mb-0.5">Kreistagsabgeordnete/r (€)</label>
+            <input type="number" id="cfg_kreis_abg" step="1" min="0" oninput="aktualisiereTarife()" class="w-full p-2 rounded-lg border border-slate-300">
+          </div>
+          <div>
+            <label for="cfg_kreis_vorsitz" class="block text-slate-600 mb-0.5">Ausschussvorsitz / Stv. Landrat (€)</label>
+            <input type="number" id="cfg_kreis_vorsitz" step="1" min="0" oninput="aktualisiereTarife()" class="w-full p-2 rounded-lg border border-slate-300">
+          </div>
+          <div>
+            <label for="cfg_kreis_fraktion" class="block text-slate-600 mb-0.5">Fraktionsvorsitzende/r (€)</label>
+            <input type="number" id="cfg_kreis_fraktion" step="1" min="0" oninput="aktualisiereTarife()" class="w-full p-2 rounded-lg border border-slate-300">
+          </div>
+          <div>
+            <label for="cfg_kreis_sitzung" class="block text-slate-600 mb-0.5">Sitzungsgeld pro Sitzung (€)</label>
+            <input type="number" id="cfg_kreis_sitzung" step="1" min="0" oninput="aktualisiereTarife()" class="w-full p-2 rounded-lg border border-slate-300">
+          </div>
+          <div>
+            <label for="cfg_kreis_fahrt" class="block text-slate-600 mb-0.5">Fahrtpauschale Kreistag (€)</label>
+            <input type="number" id="cfg_kreis_fahrt" step="1" min="0" oninput="aktualisiereTarife()" class="w-full p-2 rounded-lg border border-slate-300">
+          </div>
+          <div>
+            <label for="cfg_kreis_digital" class="block text-slate-600 mb-0.5">Digitalpauschale Kreistag (€)</label>
+            <input type="number" id="cfg_kreis_digital" step="1" min="0" oninput="aktualisiereTarife()" class="w-full p-2 rounded-lg border border-slate-300">
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-end pt-1">
+        <button type="button" onclick="tarifeAufStandard()" class="px-3.5 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold rounded-lg transition">
+          Standard-Sätze (Hameln 2027) wiederherstellen
+        </button>
+      </div>
+    </div>
+  </details>
 
   <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
     <h2 class="text-base font-bold text-slate-800 mb-3">1. Aktive Gremien auswählen</h2>
@@ -39,7 +162,7 @@
   </div>
 
   <div class="bg-blue-50 border-l-4 border-blue-600 p-4 rounded-xl text-xs sm:text-sm text-blue-900 leading-relaxed shadow-sm">
-    <strong class="font-semibold">Steuerregel (§ 3 Nr. 12 EStG):</strong> Aufwandsentschädigungen aus öffentlichen Kassen sind bis zu <strong>275,00 €/Monat steuerfrei</strong>. Fahrtkostenerstattung ist zusätzlich voll steuerfrei. Verdienstausfall sowie Beträge über dem Freibetrag unterliegen der persönlichen Einkommensteuer.
+    <strong class="font-semibold">Steuerregel (§ 3 Nr. 12 EStG):</strong> Aufwandsentschädigungen aus öffentlichen Kassen sind bis zu <strong id="hinweis_freibetrag">275,00 €/Monat steuerfrei</strong>. Fahrtkostenerstattung ist zusätzlich voll steuerfrei. Verdienstausfall sowie Beträge über dem Freibetrag unterliegen der persönlichen Einkommensteuer.
   </div>
 
   <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4" id="block_stadtrat">
@@ -47,36 +170,35 @@
       <h3 class="font-bold text-slate-800">Stadt Hameln (Stadtrat)</h3>
       <span class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-medium">Höchste Pauschale gilt</span>
     </div>
-    
+
     <div>
       <label for="stadtrat_val" class="block text-xs font-semibold text-slate-700 mb-1">Höchste Funktion im Stadtrat:</label>
-      <select id="stadtrat_val" onchange="berechneUndSpeichere()" class="w-full p-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-blue-500 outline-none">
-        <option value="0">Kein Mandat im Stadtrat (0 €)</option>
-        <option value="326" selected>Ratsmitglied (326 €)</option>
-        <option value="489">Ausschussvorsitz / Ratsvorsitz (489 €)</option>
-        <option value="652">Mitglied Verwaltungsausschuss (652 €)</option>
-        <option value="815">Fraktionsvorsitz / Stv. Bürgermeister (815 €)</option>
-      </select>
+      <select id="stadtrat_val" onchange="berechneUndSpeichere()" class="w-full p-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-blue-500 outline-none"></select>
     </div>
 
     <div>
-      <label class="block text-xs font-semibold text-slate-700 mb-1">Fahrtkostenpauschale (Stadt):</label>
+      <div class="block text-xs font-semibold text-slate-700 mb-1">Fahrtkostenpauschale (Stadt):</div>
       <div class="space-y-2 mt-1">
         <label class="flex items-center gap-2 text-xs sm:text-sm text-slate-700 cursor-pointer">
-          <input type="radio" name="fahrt_stadt" value="0" onchange="berechneUndSpeichere()" class="accent-blue-600"> Keine Fahrtkosten (0 €)
+          <input type="radio" name="fahrt_stadt" value="none" onchange="berechneUndSpeichere()" class="accent-blue-600"> Keine Fahrtkosten (0 €)
         </label>
         <label class="flex items-center gap-2 text-xs sm:text-sm text-slate-700 cursor-pointer">
-          <input type="radio" name="fahrt_stadt" value="50" checked onchange="berechneUndSpeichere()" class="accent-blue-600"> Standard-Pauschale (50 €) <span class="text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-medium">Steuerfrei</span>
+          <input type="radio" name="fahrt_stadt" value="std" checked onchange="berechneUndSpeichere()" class="accent-blue-600">
+          <span>Standard-Pauschale (<span id="label_fahrt_std">50</span> €)</span>
+          <span class="text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-medium">Steuerfrei</span>
         </label>
         <label class="flex items-center gap-2 text-xs sm:text-sm text-slate-700 cursor-pointer">
-          <input type="radio" name="fahrt_stadt" value="100" onchange="berechneUndSpeichere()" class="accent-blue-600"> Sonderfunktion-Pauschale (100 €) <span class="text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-medium">Steuerfrei</span>
+          <input type="radio" name="fahrt_stadt" value="sonder" onchange="berechneUndSpeichere()" class="accent-blue-600">
+          <span>Sonderfunktion-Pauschale (<span id="label_fahrt_sonder">100</span> €)</span>
+          <span class="text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-medium">Steuerfrei</span>
         </label>
       </div>
     </div>
 
     <div class="pt-1">
       <label class="flex items-center gap-2 text-xs sm:text-sm text-slate-700 cursor-pointer">
-        <input type="checkbox" id="digital_stadt" value="20" checked onchange="berechneUndSpeichere()" class="w-4 h-4 rounded accent-blue-600"> Digitalpauschale (20 €/Monat)
+        <input type="checkbox" id="digital_stadt" checked onchange="berechneUndSpeichere()" class="w-4 h-4 rounded accent-blue-600">
+        <span>Digitalpauschale (<span id="label_digital_stadt">20</span> €/Monat)</span>
       </label>
     </div>
   </div>
@@ -86,7 +208,7 @@
       <h3 class="font-bold text-slate-800">Ortsrat</h3>
       <span class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-medium">Zusätzlich addierbar</span>
     </div>
-    
+
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
       <div>
         <label for="ortsrat_name" class="block text-xs font-semibold text-slate-700 mb-1">Ortsrat Name:</label>
@@ -94,14 +216,7 @@
       </div>
       <div>
         <label for="ortsrat_val" class="block text-xs font-semibold text-slate-700 mb-1">Funktion im Ortsrat:</label>
-        <select id="ortsrat_val" onchange="berechneUndSpeichere()" class="w-full p-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-blue-500 outline-none">
-          <option value="0">Kein Ortsratsmandat (0 €)</option>
-          <option value="81" selected>Ortsratsmitglied (81 €)</option>
-          <option value="122">Fraktionsvorsitz im Ortsrat (122 €)</option>
-          <option value="163">Stellv. Ortsbürgermeister/in (163 €)</option>
-          <option value="204">Ortsvorsteher/in (204 €)</option>
-          <option value="264">Ortsbürgermeister/in (264 €)</option>
-        </select>
+        <select id="ortsrat_val" onchange="berechneUndSpeichere()" class="w-full p-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-blue-500 outline-none"></select>
       </div>
     </div>
   </div>
@@ -110,28 +225,27 @@
     <div class="border-b border-slate-100 pb-2">
       <h3 class="font-bold text-slate-800">Kreistag Hameln-Pyrmont</h3>
     </div>
-    
+
     <div>
       <label for="kreistag_val" class="block text-xs font-semibold text-slate-700 mb-1">Funktion im Kreistag:</label>
-      <select id="kreistag_val" onchange="berechneUndSpeichere()" class="w-full p-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-blue-500 outline-none">
-        <option value="0">Kein Kreistagsmandat (0 €)</option>
-        <option value="200">Kreistagsabgeordnete/r (200 €)</option>
-        <option value="250">Ausschussvorsitz / Stv. Landrat (250 €)</option>
-        <option value="450">Fraktionsvorsitzende/r (450 €)</option>
-      </select>
+      <select id="kreistag_val" onchange="berechneUndSpeichere()" class="w-full p-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-blue-500 outline-none"></select>
     </div>
 
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
       <label class="flex items-center gap-2 text-xs sm:text-sm text-slate-700 cursor-pointer">
-        <input type="checkbox" id="kreistag_fahrt" value="20" checked onchange="berechneUndSpeichere()" class="w-4 h-4 rounded accent-blue-600"> Fahrtpauschale (20 €)
+        <input type="checkbox" id="kreistag_fahrt" checked onchange="berechneUndSpeichere()" class="w-4 h-4 rounded accent-blue-600">
+        <span>Fahrtpauschale (<span id="label_kreis_fahrt">20</span> €)</span>
       </label>
       <label class="flex items-center gap-2 text-xs sm:text-sm text-slate-700 cursor-pointer">
-        <input type="checkbox" id="kreistag_digital" value="30" checked onchange="berechneUndSpeichere()" class="w-4 h-4 rounded accent-blue-600"> Digitalpauschale (30 €)
+        <input type="checkbox" id="kreistag_digital" checked onchange="berechneUndSpeichere()" class="w-4 h-4 rounded accent-blue-600">
+        <span>Digitalpauschale (<span id="label_kreis_digital">30</span> €)</span>
       </label>
     </div>
 
     <div>
-      <label for="kreistag_sitzungen" class="block text-xs font-semibold text-slate-700 mb-1">Anzahl Sitzungen pro Monat (je 30 € Sitzungsgeld):</label>
+      <label for="kreistag_sitzungen" class="block text-xs font-semibold text-slate-700 mb-1">
+        Anzahl Sitzungen pro Monat (je <span id="label_kreis_sitzung">30</span> € Sitzungsgeld):
+      </label>
       <input type="number" id="kreistag_sitzungen" value="0" min="0" step="1" oninput="berechneUndSpeichere()" class="w-full p-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-500">
     </div>
   </div>
@@ -140,12 +254,14 @@
     <div class="border-b border-slate-100 pb-2">
       <h3 class="font-bold text-slate-800">Verdienstausfall (Variabel)</h3>
     </div>
-    
+
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
       <div>
         <label for="stundenlohn" class="block text-xs font-semibold text-slate-700 mb-1">Brutto-Stundenlohn (€):</label>
         <input type="number" id="stundenlohn" value="0" min="0" step="0.5" oninput="berechneUndSpeichere()" class="w-full p-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-500">
-        <span class="text-[10px] text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded font-medium mt-1 inline-block">Max. 23,00 €/Std. anrechenbar</span>
+        <span class="text-[10px] text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded font-medium mt-1 inline-block">
+          Max. <span id="label_max_stundenlohn">23,00</span> €/Std. anrechenbar
+        </span>
       </div>
 
       <div>
@@ -205,7 +321,7 @@
 
       <div>
         <div class="flex justify-between items-center mb-1">
-          <label for="grenzsteuer_auto" class="text-xs font-semibold text-slate-700">Geschätzter Grenzsteuersatz:</label>
+          <label for="grenzsteuer_val" class="text-xs font-semibold text-slate-700">Geschätzter Grenzsteuersatz:</label>
           <label class="text-[11px] text-blue-600 cursor-pointer flex items-center gap-1">
             <input type="checkbox" id="override_tax" onchange="toggleTaxOverride()" class="accent-blue-600"> Manuell
           </label>
@@ -217,7 +333,6 @@
       </div>
     </div>
 
-    <!-- NETTO FINALS -->
     <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-3 mt-4">
       <div class="flex justify-between items-center text-xs sm:text-sm border-b border-slate-200 pb-2">
         <span class="text-slate-600">Brutto-Entschädigung mtl.:</span>
@@ -241,13 +356,203 @@
     </div>
   </div>
 
-  <button onclick="zuruecksetzen()" class="w-full py-3 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold rounded-xl transition text-sm">
+  <button type="button" onclick="zuruecksetzen()" class="w-full py-3 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold rounded-xl transition text-sm">
     Eingaben zurücksetzen
   </button>
 
 </div>
 
 <script>
+  const STORAGE_KEY_DATEN = 'hameln_steuer_rechner_v3';
+  const STORAGE_KEY_TARIFE = 'hameln_steuer_rechner_tarife_v2';
+
+  // Standardwerte nach Satzung der Stadt Hameln (ab 01.01.2027)
+  const STANDARD_TARIFE = {
+    freibetrag: 275,
+    maxStundenlohn: 23,
+    stadtRat: 376,
+    stadtVorsitz: 564,
+    stadtVa: 752,
+    stadtFraktion: 940,
+    stadtFahrtStd: 50,
+    stadtFahrtSonder: 100,
+    stadtDigital: 20,
+    ortMitglied: 94,
+    ortFraktion: 141,
+    ortStv: 188,
+    ortVorsteher: 235,
+    ortBgm: 282,
+    kreisAbg: 200,
+    kreisVorsitz: 250,
+    kreisFraktion: 450,
+    kreisSitzung: 30,
+    kreisFahrt: 20,
+    kreisDigital: 30
+  };
+
+  let aktuelleTarife = { ...STANDARD_TARIFE };
+
+  function numVal(id, fallback) {
+    const el = document.getElementById(id);
+    if (!el) return fallback;
+    const v = parseFloat(el.value);
+    return Number.isFinite(v) && v >= 0 ? v : fallback;
+  }
+
+  function formatEuro(val) {
+    return val.toFixed(2).replace('.', ',');
+  }
+
+  function befuelleTarifInputs() {
+    document.getElementById('cfg_freibetrag').value = aktuelleTarife.freibetrag;
+    document.getElementById('cfg_max_stundenlohn').value = aktuelleTarife.maxStundenlohn;
+    document.getElementById('cfg_stadt_rat').value = aktuelleTarife.stadtRat;
+    document.getElementById('cfg_stadt_vorsitz').value = aktuelleTarife.stadtVorsitz;
+    document.getElementById('cfg_stadt_va').value = aktuelleTarife.stadtVa;
+    document.getElementById('cfg_stadt_fraktion').value = aktuelleTarife.stadtFraktion;
+    document.getElementById('cfg_stadt_fahrt_std').value = aktuelleTarife.stadtFahrtStd;
+    document.getElementById('cfg_stadt_fahrt_sonder').value = aktuelleTarife.stadtFahrtSonder;
+    document.getElementById('cfg_stadt_digital').value = aktuelleTarife.stadtDigital;
+    document.getElementById('cfg_ort_mitglied').value = aktuelleTarife.ortMitglied;
+    document.getElementById('cfg_ort_fraktion').value = aktuelleTarife.ortFraktion;
+    document.getElementById('cfg_ort_stv').value = aktuelleTarife.ortStv;
+    document.getElementById('cfg_ort_vorsteher').value = aktuelleTarife.ortVorsteher;
+    document.getElementById('cfg_ort_bgm').value = aktuelleTarife.ortBgm;
+    document.getElementById('cfg_kreis_abg').value = aktuelleTarife.kreisAbg;
+    document.getElementById('cfg_kreis_vorsitz').value = aktuelleTarife.kreisVorsitz;
+    document.getElementById('cfg_kreis_fraktion').value = aktuelleTarife.kreisFraktion;
+    document.getElementById('cfg_kreis_sitzung').value = aktuelleTarife.kreisSitzung;
+    document.getElementById('cfg_kreis_fahrt').value = aktuelleTarife.kreisFahrt;
+    document.getElementById('cfg_kreis_digital').value = aktuelleTarife.kreisDigital;
+  }
+
+  function renderAuswahlenAusTarifen(preserved = {}) {
+    const t = aktuelleTarife;
+
+    const stadtSelect = document.getElementById('stadtrat_val');
+    const prevStadt = preserved.stadtrat_key || stadtSelect.value || 'rat';
+    stadtSelect.innerHTML = `
+      <option value="none">Kein Mandat im Stadtrat (0 €)</option>
+      <option value="rat">Ratsmitglied (${t.stadtRat} €)</option>
+      <option value="vorsitz">Ausschussvorsitz / Ratsvorsitz (${t.stadtVorsitz} €)</option>
+      <option value="va">Mitglied Verwaltungsausschuss (${t.stadtVa} €)</option>
+      <option value="fraktion">Fraktionsvorsitz / Bürgermeister/in (${t.stadtFraktion} €)</option>
+    `;
+    stadtSelect.value = ['none', 'rat', 'vorsitz', 'va', 'fraktion'].includes(prevStadt) ? prevStadt : 'rat';
+
+    const ortSelect = document.getElementById('ortsrat_val');
+    const prevOrt = preserved.ortsrat_key || ortSelect.value || 'mitglied';
+    ortSelect.innerHTML = `
+      <option value="none">Kein Ortsratsmandat (0 €)</option>
+      <option value="mitglied">Ortsratsmitglied (${t.ortMitglied} €)</option>
+      <option value="fraktion">Fraktionsvorsitz im Ortsrat (${t.ortFraktion} €)</option>
+      <option value="stv">Stellv. Ortsbürgermeister/in (${t.ortStv} €)</option>
+      <option value="vorsteher">Ortsvorsteher/in / Ortsbeauftragte/r (${t.ortVorsteher} €)</option>
+      <option value="bgm">Ortsbürgermeister/in (${t.ortBgm} €)</option>
+    `;
+    ortSelect.value = ['none', 'mitglied', 'fraktion', 'stv', 'vorsteher', 'bgm'].includes(prevOrt) ? prevOrt : 'mitglied';
+
+    const kreisSelect = document.getElementById('kreistag_val');
+    const prevKreis = preserved.kreistag_key || kreisSelect.value || 'none';
+    kreisSelect.innerHTML = `
+      <option value="none">Kein Kreistagsmandat (0 €)</option>
+      <option value="abg">Kreistagsabgeordnete/r (${t.kreisAbg} €)</option>
+      <option value="vorsitz">Ausschussvorsitz / Stv. Landrat (${t.kreisVorsitz} €)</option>
+      <option value="fraktion">Fraktionsvorsitzende/r (${t.kreisFraktion} €)</option>
+    `;
+    kreisSelect.value = ['none', 'abg', 'vorsitz', 'fraktion'].includes(prevKreis) ? prevKreis : 'none';
+
+    document.getElementById('hinweis_freibetrag').innerText = `${formatEuro(t.freibetrag)} €/Monat steuerfrei`;
+    document.getElementById('label_fahrt_std').innerText = t.stadtFahrtStd;
+    document.getElementById('label_fahrt_sonder').innerText = t.stadtFahrtSonder;
+    document.getElementById('label_digital_stadt').innerText = t.stadtDigital;
+    document.getElementById('label_kreis_fahrt').innerText = t.kreisFahrt;
+    document.getElementById('label_kreis_digital').innerText = t.kreisDigital;
+    document.getElementById('label_kreis_sitzung').innerText = t.kreisSitzung;
+    document.getElementById('label_max_stundenlohn').innerText = formatEuro(t.maxStundenlohn);
+  }
+
+  function aktualisiereTarife() {
+    aktuelleTarife = {
+      freibetrag: numVal('cfg_freibetrag', STANDARD_TARIFE.freibetrag),
+      maxStundenlohn: numVal('cfg_max_stundenlohn', STANDARD_TARIFE.maxStundenlohn),
+      stadtRat: numVal('cfg_stadt_rat', STANDARD_TARIFE.stadtRat),
+      stadtVorsitz: numVal('cfg_stadt_vorsitz', STANDARD_TARIFE.stadtVorsitz),
+      stadtVa: numVal('cfg_stadt_va', STANDARD_TARIFE.stadtVa),
+      stadtFraktion: numVal('cfg_stadt_fraktion', STANDARD_TARIFE.stadtFraktion),
+      stadtFahrtStd: numVal('cfg_stadt_fahrt_std', STANDARD_TARIFE.stadtFahrtStd),
+      stadtFahrtSonder: numVal('cfg_stadt_fahrt_sonder', STANDARD_TARIFE.stadtFahrtSonder),
+      stadtDigital: numVal('cfg_stadt_digital', STANDARD_TARIFE.stadtDigital),
+      ortMitglied: numVal('cfg_ort_mitglied', STANDARD_TARIFE.ortMitglied),
+      ortFraktion: numVal('cfg_ort_fraktion', STANDARD_TARIFE.ortFraktion),
+      ortStv: numVal('cfg_ort_stv', STANDARD_TARIFE.ortStv),
+      ortVorsteher: numVal('cfg_ort_vorsteher', STANDARD_TARIFE.ortVorsteher),
+      ortBgm: numVal('cfg_ort_bgm', STANDARD_TARIFE.ortBgm),
+      kreisAbg: numVal('cfg_kreis_abg', STANDARD_TARIFE.kreisAbg),
+      kreisVorsitz: numVal('cfg_kreis_vorsitz', STANDARD_TARIFE.kreisVorsitz),
+      kreisFraktion: numVal('cfg_kreis_fraktion', STANDARD_TARIFE.kreisFraktion),
+      kreisSitzung: numVal('cfg_kreis_sitzung', STANDARD_TARIFE.kreisSitzung),
+      kreisFahrt: numVal('cfg_kreis_fahrt', STANDARD_TARIFE.kreisFahrt),
+      kreisDigital: numVal('cfg_kreis_digital', STANDARD_TARIFE.kreisDigital)
+    };
+
+    localStorage.setItem(STORAGE_KEY_TARIFE, JSON.stringify(aktuelleTarife));
+    renderAuswahlenAusTarifen();
+    berechneUndSpeichere();
+  }
+
+  function tarifeAufStandard() {
+    localStorage.removeItem(STORAGE_KEY_TARIFE);
+    aktuelleTarife = { ...STANDARD_TARIFE };
+    befuelleTarifInputs();
+    renderAuswahlenAusTarifen();
+    berechneUndSpeichere();
+  }
+
+  function getStadtratBetrag() {
+    const key = document.getElementById('stadtrat_val').value;
+    const map = {
+      none: 0,
+      rat: aktuelleTarife.stadtRat,
+      vorsitz: aktuelleTarife.stadtVorsitz,
+      va: aktuelleTarife.stadtVa,
+      fraktion: aktuelleTarife.stadtFraktion
+    };
+    return map[key] ?? 0;
+  }
+
+  function getStadtFahrtBetrag() {
+    const checked = document.querySelector('input[name="fahrt_stadt"]:checked');
+    const mode = checked ? checked.value : 'std';
+    if (mode === 'std') return aktuelleTarife.stadtFahrtStd;
+    if (mode === 'sonder') return aktuelleTarife.stadtFahrtSonder;
+    return 0;
+  }
+
+  function getOrtsratBetrag() {
+    const key = document.getElementById('ortsrat_val').value;
+    const map = {
+      none: 0,
+      mitglied: aktuelleTarife.ortMitglied,
+      fraktion: aktuelleTarife.ortFraktion,
+      stv: aktuelleTarife.ortStv,
+      vorsteher: aktuelleTarife.ortVorsteher,
+      bgm: aktuelleTarife.ortBgm
+    };
+    return map[key] ?? 0;
+  }
+
+  function getKreistagBetrag() {
+    const key = document.getElementById('kreistag_val').value;
+    const map = {
+      none: 0,
+      abg: aktuelleTarife.kreisAbg,
+      vorsitz: aktuelleTarife.kreisVorsitz,
+      fraktion: aktuelleTarife.kreisFraktion
+    };
+    return map[key] ?? 0;
+  }
+
   function toggleGremien() {
     document.getElementById('block_stadtrat').style.display = document.getElementById('show_stadtrat').checked ? 'block' : 'none';
     document.getElementById('block_ortsrat').style.display = document.getElementById('show_ortsrat').checked ? 'block' : 'none';
@@ -269,18 +574,17 @@
     berechneUndSpeichere();
   }
 
-  // Simplified German EStG Marginal Tax Rate Estimator
   function schaetzeGrenzsteuersatz(zve, isMarried) {
-    let zvE_berechnung = isMarried ? zve / 2 : zve;
+    const zvE_berechnung = isMarried ? zve / 2 : zve;
     let rate = 0;
 
     if (zvE_berechnung <= 11784) {
       rate = 0;
     } else if (zvE_berechnung <= 17005) {
-      let y = (zvE_berechnung - 11784) / 10000;
+      const y = (zvE_berechnung - 11784) / 10000;
       rate = (995.21 * y + 1400) / 10000 * 100;
     } else if (zvE_berechnung <= 66760) {
-      let z = (zvE_berechnung - 17005) / 10000;
+      const z = (zvE_berechnung - 17005) / 10000;
       rate = (208.85 * z + 2397) / 10000 * 100;
     } else if (zvE_berechnung <= 277825) {
       rate = 42;
@@ -292,56 +596,60 @@
   }
 
   function berechneUndSpeichere() {
-    let pauschalenSumme = 0; 
-    let fahrtkostenSumme = 0; 
-    let verdienstausfall = 0; 
+    let pauschalenSumme = 0;
+    let fahrtkostenSumme = 0;
 
     // 1. STADTRAT
     if (document.getElementById('show_stadtrat').checked) {
-      pauschalenSumme += parseFloat(document.getElementById('stadtrat_val').value) || 0;
-      fahrtkostenSumme += parseFloat(document.querySelector('input[name="fahrt_stadt"]:checked').value) || 0;
-      if (document.getElementById('digital_stadt').checked) pauschalenSumme += 20;
+      pauschalenSumme += getStadtratBetrag();
+      fahrtkostenSumme += getStadtFahrtBetrag();
+      if (document.getElementById('digital_stadt').checked) {
+        pauschalenSumme += aktuelleTarife.stadtDigital;
+      }
     }
 
     // 2. ORTSRAT
     if (document.getElementById('show_ortsrat').checked) {
-      pauschalenSumme += parseFloat(document.getElementById('ortsrat_val').value) || 0;
+      pauschalenSumme += getOrtsratBetrag();
     }
 
     // 3. KREISTAG
     if (document.getElementById('show_kreistag').checked) {
-      pauschalenSumme += parseFloat(document.getElementById('kreistag_val').value) || 0;
-      if (document.getElementById('kreistag_fahrt').checked) fahrtkostenSumme += 20;
-      if (document.getElementById('kreistag_digital').checked) pauschalenSumme += 30;
-      let sitzungen = parseFloat(document.getElementById('kreistag_sitzungen').value) || 0;
-      pauschalenSumme += (sitzungen * 30);
+      pauschalenSumme += getKreistagBetrag();
+      if (document.getElementById('kreistag_fahrt').checked) {
+        fahrtkostenSumme += aktuelleTarife.kreisFahrt;
+      }
+      if (document.getElementById('kreistag_digital').checked) {
+        pauschalenSumme += aktuelleTarife.kreisDigital;
+      }
+      const sitzungen = parseFloat(document.getElementById('kreistag_sitzungen').value) || 0;
+      pauschalenSumme += (sitzungen * aktuelleTarife.kreisSitzung);
     }
 
     // 4. VERDIENSTAUSFALL
-    let stundenlohn = parseFloat(document.getElementById('stundenlohn').value) || 0;
-    let ausfallStd = parseFloat(document.getElementById('ausfallStd').value) || 0;
-    let wirksamerSatz = Math.min(stundenlohn, 23);
-    verdienstausfall = wirksamerSatz * ausfallStd;
+    const stundenlohn = parseFloat(document.getElementById('stundenlohn').value) || 0;
+    const ausfallStd = parseFloat(document.getElementById('ausfallStd').value) || 0;
+    const wirksamerSatz = Math.min(stundenlohn, aktuelleTarife.maxStundenlohn);
+    const verdienstausfall = wirksamerSatz * ausfallStd;
 
     // STEUER-BERECHNUNG PAUSCHALE (§ 3 Nr. 12 EStG)
-    const FREIBETRAG = 275.00;
-    let pauschaleSteuerfrei = Math.min(pauschalenSumme, FREIBETRAG);
-    let pauschaleSteuerpflichtig = Math.max(0, pauschalenSumme - FREIBETRAG);
+    const freibetrag = aktuelleTarife.freibetrag;
+    const pauschaleSteuerfrei = Math.min(pauschalenSumme, freibetrag);
+    const pauschaleSteuerpflichtig = Math.max(0, pauschalenSumme - freibetrag);
 
-    let gesamtSteuerfrei = pauschaleSteuerfrei + fahrtkostenSumme;
-    let gesamtSteuerpflichtig = pauschaleSteuerpflichtig + verdienstausfall;
-    let gesamtBrutto = pauschalenSumme + fahrtkostenSumme + verdienstausfall;
+    const gesamtSteuerfrei = pauschaleSteuerfrei + fahrtkostenSumme;
+    const gesamtSteuerpflichtig = pauschaleSteuerpflichtig + verdienstausfall;
+    const gesamtBrutto = pauschalenSumme + fahrtkostenSumme + verdienstausfall;
 
-    // DISPLAY PARSERS
-    document.getElementById('summe_gesamt').innerText = gesamtBrutto.toFixed(2).replace('.', ',');
-    document.getElementById('summe_steuerfrei').innerText = gesamtSteuerfrei.toFixed(2).replace('.', ',');
-    document.getElementById('summe_steuerpflichtig').innerText = gesamtSteuerpflichtig.toFixed(2).replace('.', ',');
+    document.getElementById('summe_gesamt').innerText = formatEuro(gesamtBrutto);
+    document.getElementById('summe_steuerfrei').innerText = formatEuro(gesamtSteuerfrei);
+    document.getElementById('summe_steuerpflichtig').innerText = formatEuro(gesamtSteuerpflichtig);
 
     // NETTO STEUERRECHNER LOGIC
-    let jahresbrutto = parseFloat(document.getElementById('jahresbrutto').value) || 0;
-    let isMarried = document.getElementById('familienstand').value === 'married';
-    let isKirche = document.getElementById('kirchensteuer').checked;
-    let isOverride = document.getElementById('override_tax').checked;
+    const jahresbrutto = parseFloat(document.getElementById('jahresbrutto').value) || 0;
+    const isMarried = document.getElementById('familienstand').value === 'married';
+    const isKirche = document.getElementById('kirchensteuer').checked;
+    const isOverride = document.getElementById('override_tax').checked;
 
     let grenzsteuersatz = 0;
     if (!isOverride) {
@@ -351,34 +659,33 @@
       grenzsteuersatz = parseFloat(document.getElementById('grenzsteuer_val').value) || 0;
     }
 
-    // Add Soli & Church if applicable
     let efGrenz = grenzsteuersatz;
     if (isKirche) {
-      efGrenz += grenzsteuersatz * 0.09; // 9% Kirchensteuer in Niedersachsen
+      efGrenz += grenzsteuersatz * 0.09;
     }
 
-    let steuerAbzug = gesamtSteuerpflichtig * (efGrenz / 100);
-    let nettoAuszahlung = gesamtBrutto - steuerAbzug;
-    let nettoQuote = gesamtBrutto > 0 ? (nettoAuszahlung / gesamtBrutto) * 100 : 100;
+    const steuerAbzug = gesamtSteuerpflichtig * (efGrenz / 100);
+    const nettoAuszahlung = gesamtBrutto - steuerAbzug;
+    const nettoQuote = gesamtBrutto > 0 ? (nettoAuszahlung / gesamtBrutto) * 100 : 100;
 
-    document.getElementById('netto_brutto_display').innerText = gesamtBrutto.toFixed(2).replace('.', ',') + ' €';
-    document.getElementById('netto_frei_display').innerText = '+ ' + gesamtSteuerfrei.toFixed(2).replace('.', ',') + ' €';
-    document.getElementById('netto_steuer_display').innerText = '- ' + steuerAbzug.toFixed(2).replace('.', ',') + ' €';
-    document.getElementById('netto_final_display').innerText = nettoAuszahlung.toFixed(2).replace('.', ',') + ' €';
+    document.getElementById('netto_brutto_display').innerText = formatEuro(gesamtBrutto) + ' €';
+    document.getElementById('netto_frei_display').innerText = '+ ' + formatEuro(gesamtSteuerfrei) + ' €';
+    document.getElementById('netto_steuer_display').innerText = '- ' + formatEuro(steuerAbzug) + ' €';
+    document.getElementById('netto_final_display').innerText = formatEuro(nettoAuszahlung) + ' €';
     document.getElementById('netto_quote').innerText = nettoQuote.toFixed(1) + '%';
 
-    // STORAGE SAVE
+    const checkedFahrt = document.querySelector('input[name="fahrt_stadt"]:checked');
     const daten = {
       username: document.getElementById('username').value,
       show_stadtrat: document.getElementById('show_stadtrat').checked,
       show_ortsrat: document.getElementById('show_ortsrat').checked,
       show_kreistag: document.getElementById('show_kreistag').checked,
-      stadtrat_val: document.getElementById('stadtrat_val').value,
-      fahrt_stadt: document.querySelector('input[name="fahrt_stadt"]:checked').value,
+      stadtrat_key: document.getElementById('stadtrat_val').value,
+      fahrt_stadt: checkedFahrt ? checkedFahrt.value : 'std',
       digital_stadt: document.getElementById('digital_stadt').checked,
       ortsrat_name: document.getElementById('ortsrat_name').value,
-      ortsrat_val: document.getElementById('ortsrat_val').value,
-      kreistag_val: document.getElementById('kreistag_val').value,
+      ortsrat_key: document.getElementById('ortsrat_val').value,
+      kreistag_key: document.getElementById('kreistag_val').value,
       kreistag_fahrt: document.getElementById('kreistag_fahrt').checked,
       kreistag_digital: document.getElementById('kreistag_digital').checked,
       kreistag_sitzungen: document.getElementById('kreistag_sitzungen').value,
@@ -390,24 +697,29 @@
       override_tax: isOverride,
       grenzsteuer_val: document.getElementById('grenzsteuer_val').value
     };
-    localStorage.setItem('hameln_steuer_rechner_v2', JSON.stringify(daten));
+    localStorage.setItem(STORAGE_KEY_DATEN, JSON.stringify(daten));
   }
 
   function ladeDaten() {
-    const d = JSON.parse(localStorage.getItem('hameln_steuer_rechner_v2') || '{}');
+    const savedTarife = JSON.parse(localStorage.getItem(STORAGE_KEY_TARIFE) || 'null');
+    if (savedTarife && typeof savedTarife === 'object') {
+      aktuelleTarife = { ...STANDARD_TARIFE, ...savedTarife };
+    }
+    befuelleTarifInputs();
+
+    const d = JSON.parse(localStorage.getItem(STORAGE_KEY_DATEN) || '{}');
+    renderAuswahlenAusTarifen(d);
+
     if (d.username) document.getElementById('username').value = d.username;
     if (d.show_stadtrat !== undefined) document.getElementById('show_stadtrat').checked = d.show_stadtrat;
     if (d.show_ortsrat !== undefined) document.getElementById('show_ortsrat').checked = d.show_ortsrat;
     if (d.show_kreistag !== undefined) document.getElementById('show_kreistag').checked = d.show_kreistag;
-    if (d.stadtrat_val) document.getElementById('stadtrat_val').value = d.stadtrat_val;
     if (d.fahrt_stadt) {
-      let el = document.querySelector(`input[name="fahrt_stadt"][value="${d.fahrt_stadt}"]`);
+      const el = document.querySelector(`input[name="fahrt_stadt"][value="${d.fahrt_stadt}"]`);
       if (el) el.checked = true;
     }
     if (d.digital_stadt !== undefined) document.getElementById('digital_stadt').checked = d.digital_stadt;
     if (d.ortsrat_name) document.getElementById('ortsrat_name').value = d.ortsrat_name;
-    if (d.ortsrat_val) document.getElementById('ortsrat_val').value = d.ortsrat_val;
-    if (d.kreistag_val) document.getElementById('kreistag_val').value = d.kreistag_val;
     if (d.kreistag_fahrt !== undefined) document.getElementById('kreistag_fahrt').checked = d.kreistag_fahrt;
     if (d.kreistag_digital !== undefined) document.getElementById('kreistag_digital').checked = d.kreistag_digital;
     if (d.kreistag_sitzungen !== undefined) document.getElementById('kreistag_sitzungen').value = d.kreistag_sitzungen;
@@ -426,7 +738,7 @@
   }
 
   function zuruecksetzen() {
-    localStorage.removeItem('hameln_steuer_rechner_v2');
+    localStorage.removeItem(STORAGE_KEY_DATEN);
     location.reload();
   }
 
