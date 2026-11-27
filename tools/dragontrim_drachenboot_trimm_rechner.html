@@ -1,0 +1,2911 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DragonTrim – Drachenboot Trimm-Rechner (100% Lokal & Offline)</title>
+    <style>
+        /* =====================================================================
+           DESIGN SYSTEM & FARBPALETTE (100% EIGENSTÄNDIGES CSS, OHNE CDN)
+           ===================================================================== */
+        :root {
+            --bg-body: #091322;
+            --bg-panel: #101f36;
+            --bg-panel-alt: #162947;
+            --bg-input: #0b1729;
+            --bg-hover: #1d355b;
+            --border-color: #26416b;
+            --border-strong: #3b6099;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --text-dim: #64748b;
+            --accent-primary: #0ea5e9;
+            --accent-primary-hover: #0284c7;
+            --accent-teal: #14b8a6;
+            --accent-amber: #f59e0b;
+            --accent-danger: #ef4444;
+            --accent-success: #10b981;
+            --accent-purple: #a855f7;
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+            --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.35);
+            --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+            line-height: 1.45;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Kopfzeile */
+        header.app-header {
+            background: linear-gradient(180deg, #132540 0%, #0d1a2e 100%);
+            border-bottom: 1px solid var(--border-color);
+            padding: 0.75rem 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 40;
+        }
+
+        .header-inner {
+            max-width: 1680px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.6rem;
+        }
+
+        .brand-box {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+        }
+
+        .brand-logo {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-md);
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-teal));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.15rem;
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.35);
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            font-size: 1.1rem;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            flex-wrap: wrap;
+        }
+
+        .privacy-pill {
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 0.14rem 0.5rem;
+            border-radius: 999px;
+            background: rgba(16, 185, 129, 0.16);
+            color: #6ee7b7;
+            border: 1px solid rgba(16, 185, 129, 0.35);
+        }
+
+        .brand-sub {
+            font-size: 0.74rem;
+            color: var(--text-muted);
+        }
+
+        .header-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
+        /* Buttons & Eingaben */
+        button, input, select, textarea {
+            font-family: inherit;
+            color: var(--text-main);
+        }
+
+        .btn {
+            background: var(--bg-panel-alt);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 0.48rem 0.75rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
+            transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+            min-height: 36px;
+        }
+
+        .btn:hover {
+            background: var(--bg-hover);
+            border-color: var(--border-strong);
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background: var(--accent-primary);
+            border-color: var(--accent-primary);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-primary-hover);
+        }
+
+        .btn-success {
+            background: #059669;
+            border-color: #10b981;
+            color: #fff;
+        }
+
+        .btn-success:hover {
+            background: #047857;
+        }
+
+        .btn-amber {
+            background: rgba(245, 158, 11, 0.18);
+            border-color: rgba(245, 158, 11, 0.5);
+            color: #fcd34d;
+        }
+
+        .btn-amber.active {
+            background: #d97706;
+            border-color: #f59e0b;
+            color: #fff;
+        }
+
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.15);
+            border-color: rgba(239, 68, 68, 0.45);
+            color: #fca5a5;
+        }
+
+        .btn-danger:hover {
+            background: rgba(239, 68, 68, 0.28);
+        }
+
+        .btn-sm {
+            padding: 0.28rem 0.5rem;
+            font-size: 0.72rem;
+            min-height: 28px;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select,
+        textarea {
+            width: 100%;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 0.45rem 0.6rem;
+            font-size: 0.84rem;
+            outline: none;
+            transition: border-color 0.15s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--accent-primary);
+        }
+
+        label.field-label {
+            display: block;
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 0.22rem;
+        }
+
+        /* Mobile Navigation Tabs (nur auf kleinen Bildschirmen sichtbar) */
+        .mobile-tabs {
+            display: none;
+            background: #0b1628;
+            border-bottom: 1px solid var(--border-color);
+            padding: 0.35rem 0.5rem;
+            gap: 0.35rem;
+            position: sticky;
+            top: 65px;
+            z-index: 35;
+        }
+
+        .mobile-tab-btn {
+            flex: 1;
+            padding: 0.5rem 0.35rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 0.76rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .mobile-tab-btn.active {
+            background: var(--bg-panel-alt);
+            color: #fff;
+            border-color: var(--accent-primary);
+        }
+
+        /* Haupt-Grid */
+        .workspace-grid {
+            max-width: 1680px;
+            margin: 0 auto;
+            padding: 0.85rem;
+            display: grid;
+            grid-template-columns: 350px minmax(420px, 1fr) 370px;
+            gap: 0.9rem;
+            align-items: start;
+        }
+
+        .panel {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-card);
+            overflow: hidden;
+        }
+
+        .panel-header {
+            padding: 0.7rem 0.9rem;
+            background: rgba(255, 255, 255, 0.02);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+
+        .panel-header h2 {
+            font-size: 0.92rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
+        .panel-body {
+            padding: 0.85rem;
+        }
+
+        /* Kader-Formular & Liste */
+        .form-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.55rem;
+        }
+
+        .form-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.5rem;
+        }
+
+        .form-grid-4 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.5rem;
+        }
+
+        .squad-list {
+            max-height: 440px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+            margin-top: 0.65rem;
+            padding-right: 2px;
+        }
+
+        .paddler-card {
+            background: var(--bg-panel-alt);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 0.55rem 0.65rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            cursor: grab;
+            transition: border-color 0.15s ease, background 0.15s ease, opacity 0.15s ease;
+        }
+
+        .paddler-card:hover {
+            border-color: var(--accent-primary);
+            background: var(--bg-hover);
+        }
+
+        .paddler-card.selected {
+            border-color: var(--accent-amber);
+            box-shadow: 0 0 0 1px var(--accent-amber);
+        }
+
+        .paddler-card.blocked-member {
+            opacity: 0.56;
+            border-style: dashed;
+            border-color: rgba(239, 68, 68, 0.55);
+            background: rgba(30, 18, 28, 0.55);
+            cursor: default;
+        }
+
+        .paddler-main {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .paddler-name-row {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            flex-wrap: wrap;
+        }
+
+        .paddler-name {
+            font-weight: 700;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 155px;
+        }
+
+        .badge {
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 0.08rem 0.38rem;
+            border-radius: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+        }
+
+        .badge-L { background: rgba(14, 165, 233, 0.2); color: #7dd3fc; border: 1px solid rgba(14, 165, 233, 0.4); }
+        .badge-R { background: rgba(20, 184, 166, 0.2); color: #5eead4; border: 1px solid rgba(20, 184, 166, 0.4); }
+        .badge-B { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
+        .badge-W { background: rgba(236, 72, 153, 0.2); color: #f9a8d4; border: 1px solid rgba(236, 72, 153, 0.4); }
+        .badge-M { background: rgba(59, 130, 246, 0.2); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.4); }
+        .badge-D { background: rgba(168, 85, 247, 0.2); color: #d8b4fe; border: 1px solid rgba(168, 85, 247, 0.4); }
+        .badge-seated { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); }
+        .badge-blocked { background: rgba(239, 68, 68, 0.22); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45); }
+
+        .paddler-meta {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            margin-top: 0.15rem;
+        }
+
+        .paddler-note {
+            font-size: 0.69rem;
+            color: #cbd5e1;
+            font-style: italic;
+            margin-top: 0.12rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .paddler-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+            flex-shrink: 0;
+        }
+
+        /* Mittlerer Bereich: Vogelperspektive Boot */
+        .boat-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            margin-bottom: 0.65rem;
+        }
+
+        .boat-stage {
+            background: radial-gradient(circle at 50% 35%, #0c3559 0%, #071e36 70%, #051424 100%);
+            border: 1px solid #1e4976;
+            border-radius: var(--radius-lg);
+            padding: 0.75rem 0.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .boat-side-headers {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            text-align: center;
+            font-size: 0.76rem;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            margin-bottom: 0.45rem;
+            padding: 0 0.4rem;
+        }
+
+        .side-label-left { color: #7dd3fc; }
+        .side-label-right { color: #5eead4; }
+        .bow-label { color: #fcd34d; font-size: 0.74rem; }
+
+        /* Vertikale Vogelperspektive: Bug oben, Heck unten, Rumpf umschließt die Bänke */
+        .boat-vertical-frame {
+            position: relative;
+            max-width: 600px;
+            margin: 34px auto 38px auto;
+            padding: 86px 22px 76px 22px;
+            border-radius: 50% 50% 42% 42% / 28% 28% 22% 22%;
+            background: linear-gradient(180deg, #7c2d12 0%, #9a3412 10%, #1e3a5f 24%, #152b4a 76%, #9a3412 90%, #7c2d12 100%);
+            border: 3px solid #f59e0b;
+            box-shadow: inset 0 0 32px rgba(245, 158, 11, 0.22), 0 18px 34px rgba(0, 0, 0, 0.6);
+        }
+
+        /* Äußere Bordwand / Süllrand */
+        .boat-vertical-frame::before {
+            content: "";
+            position: absolute;
+            inset: 6px;
+            border-radius: 50% 50% 42% 42% / 28% 28% 22% 22%;
+            border: 1.5px solid rgba(253, 224, 71, 0.45);
+            pointer-events: none;
+        }
+
+        /* Drachenkopf am Bug (oben) */
+        .boat-dragon-head-svg {
+            position: absolute;
+            top: -54px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 140px;
+            height: 92px;
+            z-index: 4;
+            pointer-events: none;
+            filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55));
+        }
+
+        /* Drachenschwanz & Steuerruder am Heck (unten) */
+        .boat-dragon-tail-svg {
+            position: absolute;
+            bottom: -58px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 140px;
+            height: 96px;
+            z-index: 4;
+            pointer-events: none;
+            filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55));
+        }
+
+        /* Paddel-Indikatoren links und rechts am Rumpf */
+        .bench-row {
+            position: relative;
+            background: linear-gradient(90deg, rgba(146, 64, 14, 0.35) 0%, rgba(11, 23, 41, 0.82) 12%, rgba(11, 23, 41, 0.82) 88%, rgba(146, 64, 14, 0.35) 100%);
+            border: 1px solid rgba(251, 191, 36, 0.38);
+            border-radius: var(--radius-md);
+            padding: 0.35rem 0.45rem;
+        }
+
+        .bench-row::before,
+        .bench-row::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            width: 16px;
+            height: 5px;
+            background: linear-gradient(90deg, #d97706, #fef08a);
+            border-radius: 3px;
+            transform: translateY(-50%);
+            opacity: 0.75;
+            pointer-events: none;
+        }
+
+        .bench-row::before {
+            left: -19px;
+        }
+
+        .bench-row::after {
+            right: -19px;
+        }
+
+        .boat-bow-cap {
+            position: absolute;
+            top: 34px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        .dragon-head-badge {
+            background: linear-gradient(135deg, #dc2626, #b45309);
+            color: #fef3c7;
+            border: 1.5px solid #fcd34d;
+            border-radius: 999px;
+            padding: 0.1rem 0.65rem;
+            font-size: 0.66rem;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+        }
+
+        .boat-center-keel {
+            position: absolute;
+            top: 66px;
+            bottom: 56px;
+            left: 50%;
+            width: 3px;
+            transform: translateX(-50%);
+            background: repeating-linear-gradient(
+                to bottom,
+                rgba(251, 191, 36, 0.5) 0px,
+                rgba(251, 191, 36, 0.5) 8px,
+                transparent 8px,
+                transparent 15px
+            );
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .boat-stern-cap {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.66rem;
+            font-weight: 800;
+            color: #fde68a;
+            background: rgba(124, 45, 18, 0.85);
+            border: 1px solid rgba(251, 191, 36, 0.45);
+            padding: 0.08rem 0.55rem;
+            border-radius: 999px;
+            letter-spacing: 0.06em;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        .seats-overlay {
+            position: relative;
+            z-index: 3;
+            display: flex;
+            flex-direction: column;
+            gap: 0.42rem;
+            width: 100%;
+        }
+
+        .special-seat-row {
+            display: flex;
+            justify-content: center;
+        }
+
+        .bench-top-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.68rem;
+            color: var(--text-muted);
+            margin-bottom: 0.28rem;
+            padding: 0 0.15rem;
+        }
+
+        .bench-seats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.45rem;
+        }
+
+        .seat-slot {
+            min-height: 54px;
+            border-radius: var(--radius-sm);
+            border: 1.5px dashed rgba(148, 163, 184, 0.4);
+            background: rgba(11, 23, 41, 0.85);
+            padding: 0.32rem 0.45rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.3rem;
+            cursor: pointer;
+            transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+            position: relative;
+        }
+
+        .seat-slot:hover {
+            border-color: var(--accent-primary);
+            background: rgba(29, 53, 91, 0.9);
+        }
+
+        .seat-slot.drag-over {
+            border-color: #38bdf8;
+            border-style: solid;
+            background: rgba(14, 165, 233, 0.24);
+            transform: scale(1.01);
+        }
+
+        .seat-slot.occupied {
+            border-style: solid;
+            border-color: rgba(20, 184, 166, 0.55);
+            background: rgba(19, 44, 68, 0.92);
+        }
+
+        .seat-slot.locked-seat {
+            border-color: var(--accent-amber);
+            box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.35);
+        }
+
+        .seat-slot.special-slot {
+            width: 220px;
+            min-height: 46px;
+        }
+
+        .seat-info {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .seat-pos-code {
+            font-size: 0.65rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .seat-occupant-name {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #fff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .seat-occupant-sub {
+            font-size: 0.67rem;
+            color: #93c5fd;
+        }
+
+        .seat-empty-text {
+            font-size: 0.74rem;
+            color: var(--text-dim);
+            font-weight: 600;
+        }
+
+        .seat-btns {
+            display: flex;
+            align-items: center;
+            gap: 0.2rem;
+            flex-shrink: 0;
+        }
+
+        .icon-mini-btn {
+            width: 24px;
+            height: 24px;
+            border-radius: 5px;
+            border: 1px solid var(--border-color);
+            background: rgba(15, 23, 42, 0.85);
+            color: var(--text-muted);
+            font-size: 0.72rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .icon-mini-btn:hover {
+            color: #fff;
+            border-color: var(--accent-primary);
+        }
+
+        .icon-mini-btn.is-locked {
+            background: rgba(245, 158, 11, 0.25);
+            border-color: var(--accent-amber);
+            color: #fcd34d;
+        }
+
+        /* Rechter Bereich: Trimm, Quote & Physik */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+            margin-bottom: 0.7rem;
+        }
+
+        .kpi-box {
+            background: var(--bg-panel-alt);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 0.55rem 0.65rem;
+        }
+
+        .kpi-label {
+            font-size: 0.68rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .kpi-value {
+            font-size: 1.02rem;
+            font-weight: 800;
+            margin-top: 0.1rem;
+        }
+
+        .kpi-sub {
+            font-size: 0.68rem;
+            color: var(--text-dim);
+            margin-top: 0.08rem;
+        }
+
+        .balance-meter {
+            background: var(--bg-panel-alt);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 0.6rem 0.7rem;
+            margin-bottom: 0.65rem;
+        }
+
+        .meter-track {
+            height: 10px;
+            background: #091322;
+            border-radius: 999px;
+            position: relative;
+            overflow: hidden;
+            margin: 0.35rem 0;
+            border: 1px solid var(--border-color);
+        }
+
+        .meter-center-mark {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: rgba(255, 255, 255, 0.45);
+            transform: translateX(-50%);
+            z-index: 2;
+        }
+
+        .meter-fill {
+            height: 100%;
+            transition: width 0.25s ease, margin-left 0.25s ease, background 0.25s ease;
+            border-radius: 999px;
+        }
+
+        .trim-diagram-box {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            background: var(--bg-panel-alt);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 0.55rem 0.65rem;
+            margin-bottom: 0.7rem;
+        }
+
+        .quota-status-banner {
+            border-radius: var(--radius-md);
+            padding: 0.5rem 0.65rem;
+            font-size: 0.76rem;
+            font-weight: 600;
+            margin-bottom: 0.65rem;
+            border: 1px solid var(--border-color);
+            background: var(--bg-panel-alt);
+        }
+
+        .quota-ok {
+            border-color: rgba(16, 185, 129, 0.5);
+            background: rgba(16, 185, 129, 0.12);
+            color: #6ee7b7;
+        }
+
+        .quota-warn {
+            border-color: rgba(245, 158, 11, 0.55);
+            background: rgba(245, 158, 11, 0.14);
+            color: #fcd34d;
+        }
+
+        .divider {
+            height: 1px;
+            background: var(--border-color);
+            margin: 0.75rem 0;
+        }
+
+        .info-box {
+            background: rgba(11, 23, 41, 0.72);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 0.6rem 0.7rem;
+            margin-top: 0.65rem;
+            font-size: 0.74rem;
+            color: #cbd5e1;
+        }
+
+        .info-box h3 {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #7dd3fc;
+            margin-bottom: 0.3rem;
+        }
+
+        .info-box ul {
+            padding-left: 1.05rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.22rem;
+        }
+
+        .formula-line {
+            background: rgba(16, 31, 54, 0.9);
+            border-left: 3px solid var(--accent-teal);
+            padding: 0.35rem 0.5rem;
+            border-radius: 4px;
+            margin-top: 0.3rem;
+            font-size: 0.71rem;
+            color: #e2e8f0;
+        }
+
+        /* Modal Dialoge */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 15, 0.78);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            padding: 0.8rem;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-card {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 540px;
+            max-height: 88vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+            overflow: hidden;
+        }
+
+        .picker-list {
+            overflow-y: auto;
+            padding: 0.65rem 0.85rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .picker-item {
+            background: var(--bg-panel-alt);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 0.5rem 0.65rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            cursor: pointer;
+        }
+
+        .picker-item:hover {
+            border-color: var(--accent-primary);
+            background: var(--bg-hover);
+        }
+
+        /* Toast Benachrichtigung */
+        .toast-banner {
+            position: fixed;
+            bottom: 1rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(120%);
+            background: #0f2942;
+            color: #fff;
+            border: 1px solid var(--accent-primary);
+            padding: 0.55rem 1rem;
+            border-radius: var(--radius-md);
+            font-size: 0.8rem;
+            font-weight: 600;
+            z-index: 200;
+            transition: transform 0.25s ease;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            max-width: 92vw;
+            text-align: center;
+        }
+
+        .toast-banner.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Responsive Breakpoints (Tablet & Smartphone) */
+        @media (max-width: 1180px) {
+            .workspace-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .panel-boat {
+                grid-column: 1 / -1;
+                order: -1;
+            }
+        }
+
+        @media (max-width: 820px) {
+            .mobile-tabs {
+                display: flex;
+            }
+            .workspace-grid {
+                grid-template-columns: 1fr;
+                padding: 0.6rem;
+                gap: 0.7rem;
+            }
+            .panel-squad,
+            .panel-boat,
+            .panel-trim {
+                display: none;
+            }
+            .panel-squad.mobile-active,
+            .panel-boat.mobile-active,
+            .panel-trim.mobile-active {
+                display: block;
+            }
+            .bench-seats-grid {
+                gap: 0.32rem;
+            }
+            .seat-slot {
+                padding: 0.28rem 0.35rem;
+                min-height: 50px;
+            }
+            .paddler-name {
+                max-width: 120px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- KOPFZEILE -->
+    <header class="app-header">
+        <div class="header-inner">
+            <div class="brand-box">
+                <div class="brand-logo">DT</div>
+                <div>
+                    <div class="brand-title">
+                        <span>DragonTrim</span>
+                        <span class="privacy-pill">100% Lokal • Kein GitHub-Speicher</span>
+                    </div>
+                    <div class="brand-sub">Drachenboot-Trimm, Minderheitenquote, Sperrliste &amp; Gewichts-Datenschutz</div>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <button type="button" id="privacyWeightBtn" class="btn btn-amber" onclick="toggleWeightPrivacy()" title="Blendet alle Gewichte auf dem Bildschirm aus oder ein">
+                    <span id="privacyWeightIcon">🙈</span>
+                    <span id="privacyWeightLabel">Gewichte ausblenden</span>
+                </button>
+                <button type="button" class="btn" onclick="openAvailableSquadModal()" title="Zeigt alle aktuell verfügbaren Personen">
+                    <span>Verfügbare (<span id="headerAvailableCount">0</span>)</span>
+                </button>
+                <button type="button" class="btn btn-success" onclick="openDataModal('export')">💾 Lokal sichern</button>
+                <button type="button" class="btn" onclick="openDataModal('import')">📂 Laden / CSV</button>
+                <button type="button" class="btn btn-danger" onclick="clearBrowserStorageData()">🗑️ Browserdaten löschen</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MOBILE TABS FÜR SMARTPHONE & TABLET -->
+    <nav class="mobile-tabs" aria-label="Ansicht wechseln">
+        <button type="button" id="mTabBoat" class="mobile-tab-btn active" onclick="switchMobileTab('boat')">🛶 Boot &amp; Bänke</button>
+        <button type="button" id="mTabSquad" class="mobile-tab-btn" onclick="switchMobileTab('squad')">👥 Kader &amp; Sperren</button>
+        <button type="button" id="mTabTrim" class="mobile-tab-btn" onclick="switchMobileTab('trim')">⚖️ Trimm &amp; Quote</button>
+    </nav>
+
+    <!-- HAUPTBEREICH -->
+    <main class="workspace-grid">
+
+        <!-- LINKE SPALTE: KADER, SPERREN, EIGENSCHAFTEN & HILFE -->
+        <section id="panelSquad" class="panel panel-squad">
+            <div class="panel-header">
+                <h2>👥 Kader &amp; Eigenschaften</h2>
+                <button type="button" class="btn btn-sm" onclick="resetPaddlerForm()" title="Formular leeren">+ Neu</button>
+            </div>
+            <div class="panel-body">
+
+                <!-- Kader-Zusammenfassung: Verfügbar / Gesperrt / Im Boot -->
+                <div id="squadSummaryBar" style="display:flex; justify-content:space-between; gap:0.35rem; background:rgba(15,23,42,0.65); border:1px solid var(--border-color); border-radius:8px; padding:0.45rem 0.6rem; font-size:0.73rem; margin-bottom:0.65rem;">
+                    <span style="color:#6ee7b7; font-weight:700;">Verfügbar: <span id="cntAvailable">0</span></span>
+                    <span style="color:#fca5a5; font-weight:700;">Gesperrt: <span id="cntBlocked">0</span></span>
+                    <span style="color:#7dd3fc; font-weight:700;">Im Boot: <span id="cntSeated">0</span></span>
+                </div>
+
+                <!-- Direkte Schnellauswahl: Nur eine Person aus dem Boot nehmen & verfügbare sehen -->
+                <div style="background: rgba(15, 23, 42, 0.65); border: 1px solid var(--border-color); border-radius: 8px; padding: 0.55rem 0.6rem; margin-bottom: 0.65rem;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem; margin-bottom:0.35rem;">
+                        <label for="quickRemoveSeatedSelect" style="font-size:0.73rem; font-weight:700; color:#fca5a5;">Einzelne Person aus Boot nehmen:</label>
+                        <button type="button" class="btn btn-sm" onclick="openAvailableSquadModal()">Verfügbare (<span id="availablePoolBtnCount">0</span>)</button>
+                    </div>
+                    <div style="display:flex; gap:0.4rem;">
+                        <select id="quickRemoveSeatedSelect" style="font-size:0.78rem; padding:0.36rem 0.5rem;">
+                            <option value="">-- Person im Boot wählen --</option>
+                        </select>
+                        <button type="button" class="btn btn-sm btn-danger" onclick="removeSelectedSeatedPerson()">Rausnehmen</button>
+                    </div>
+                </div>
+
+                <!-- Formular zum Anlegen / Bearbeiten eines Teammitglieds -->
+                <form id="paddlerForm" onsubmit="handlePaddlerSubmit(event)">
+                    <input type="hidden" id="editPaddlerId">
+
+                    <div class="form-grid-2" style="margin-bottom:0.5rem;">
+                        <div>
+                            <label class="field-label" for="pName">Name / Kürzel *</label>
+                            <input type="text" id="pName" placeholder="z. B. Anna M." required>
+                        </div>
+                        <div>
+                            <label class="field-label" for="pWeight">Gewicht (kg) *</label>
+                            <input type="number" id="pWeight" step="0.1" min="35" max="160" placeholder="z. B. 72.5" required>
+                        </div>
+                    </div>
+
+                    <div class="form-grid-3" style="margin-bottom:0.5rem;">
+                        <div>
+                            <label class="field-label" for="pGender">Geschlecht</label>
+                            <select id="pGender">
+                                <option value="W">Weiblich (W)</option>
+                                <option value="M">Männlich (M)</option>
+                                <option value="D">Divers (D)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="field-label" for="pSide">Seite</label>
+                            <select id="pSide">
+                                <option value="B">Beide (B)</option>
+                                <option value="L">Links (L)</option>
+                                <option value="R">Rechts (R)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="field-label" for="pHeight">Größe (cm)</label>
+                            <input type="number" id="pHeight" min="130" max="220" placeholder="175">
+                        </div>
+                    </div>
+
+                    <!-- Differenzierte Eigenschaften: Schlagkraft, Ausdauer, Technik, Erfahrung -->
+                    <div class="form-grid-4" style="margin-bottom:0.5rem;">
+                        <div>
+                            <label class="field-label" for="pPower">Schlagkraft / Start (1–10)</label>
+                            <input type="number" id="pPower" min="1" max="10" value="6">
+                        </div>
+                        <div>
+                            <label class="field-label" for="pEndurance">Ausdauer / Stehvermögen (1–10)</label>
+                            <input type="number" id="pEndurance" min="1" max="10" value="6">
+                        </div>
+                        <div>
+                            <label class="field-label" for="pTech">Technik / Rhythmus (1–10)</label>
+                            <input type="number" id="pTech" min="1" max="10" value="6">
+                        </div>
+                        <div>
+                            <label class="field-label" for="pExp">Erfahrung / Rennhärte (1–10)</label>
+                            <input type="number" id="pExp" min="1" max="10" value="5">
+                        </div>
+                    </div>
+
+                    <div class="form-grid-2" style="margin-bottom:0.55rem;">
+                        <div>
+                            <label class="field-label" for="pRole">Bevorzugte Rolle</label>
+                            <select id="pRole">
+                                <option value="Paddler">Paddler (Standard)</option>
+                                <option value="Schlag">Schlag / Pacemaker (Bank 1–2)</option>
+                                <option value="Trommler">Trommler</option>
+                                <option value="Steuermann">Steuermann</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="field-label" for="pNote">Notiz (Trainer / Besonderheit)</label>
+                            <input type="text" id="pNote" placeholder="z. B. Langstrecke stark, Knie...">
+                        </div>
+                    </div>
+
+                    <div style="display:flex; gap:0.4rem;">
+                        <button type="submit" id="pSubmitBtn" class="btn btn-primary" style="flex:1;">+ Person speichern</button>
+                        <button type="button" id="pCancelEditBtn" class="btn btn-sm" style="display:none;" onclick="resetPaddlerForm()">Abbrechen</button>
+                    </div>
+                </form>
+
+                <div class="divider"></div>
+
+                <!-- Such- & Filterleiste für Kader -->
+                <div style="display:flex; gap:0.4rem; align-items:center;">
+                    <input type="text" id="squadSearch" oninput="renderSquadList()" placeholder="Kader durchsuchen..." style="flex:1;">
+                    <select id="squadStatusFilter" onchange="renderSquadList()" style="width:125px; font-size:0.76rem;">
+                        <option value="ALL">Alle (Aktiv &amp; Gesperrt)</option>
+                        <option value="ACTIVE">Nur Verfügbare</option>
+                        <option value="BLOCKED">Nur Gesperrte</option>
+                    </select>
+                </div>
+
+                <!-- Kaderliste -->
+                <div id="squadList" class="squad-list"></div>
+
+                <!-- Ausfüllhilfe für Trainer / Ersteller -->
+                <div class="info-box">
+                    <h3>ℹ️ Ausfüllhilfe &amp; Bedeutung der Werte</h3>
+                    <ul>
+                        <li><strong>Gesperrt (🚫):</strong> Überzählige oder verletzte/abwesende Personen sperren. Sie fliegen aus dem Boot und werden beim Auto-Trimm komplett ignoriert.</li>
+                        <li><strong>Schlagkraft / Start (1–10):</strong> Antritt, Druck im Wasser und hohe Frequenzspitzen (z. B. Startphase oder Schlagleute vorn).</li>
+                        <li><strong>Ausdauer / Stehvermögen (1–10):</strong> Kraftausdauer über 500 m / 1000 m / Langstrecke, damit der Druck hinten und in der zweiten Rennhälfte nicht abfällt.</li>
+                        <li><strong>Technik / Rhythmus (1–10):</strong> Gleichmäßiger Einstich, saubere Führung und Taktgefühl.</li>
+                        <li><strong>Erfahrung / Rennhärte (1–10):</strong> Routine in Regatten, Seitenwellen und Startdruck.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- MITTLERE SPALTE: VOGELPERSPEKTIVE BOOT & BANKGEWICHTE -->
+        <section id="panelBoat" class="panel panel-boat mobile-active">
+            <div class="panel-header">
+                <h2>🛶 Vogelperspektive – Sitzbänke &amp; Gewichte</h2>
+                <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
+                    <button type="button" id="modeStandardBtn" class="btn btn-sm btn-primary" onclick="setBoatType('STANDARD')">Standard (20)</button>
+                    <button type="button" id="modeSmallBtn" class="btn btn-sm" onclick="setBoatType('SMALL')">Smallboot (10)</button>
+                </div>
+            </div>
+            <div class="panel-body">
+
+                <!-- Aktionsleiste am Boot -->
+                <div class="boat-toolbar">
+                    <div id="selectedPlacementBanner" style="font-size:0.76rem; color:#fcd34d; font-weight:600;">
+                        Tipp: Sitz antippen zum Besetzen/Umsetzen oder Person ziehen.
+                    </div>
+                    <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
+                        <button type="button" class="btn btn-sm" onclick="toggleAllSeatLocks()">🔒 Alle pinnen/lösen</button>
+                        <button type="button" class="btn btn-sm btn-danger" onclick="clearBoatSeats()">Boot leeren</button>
+                    </div>
+                </div>
+
+                <!-- Bootsbühne mit Seitengewichten & SVG-Rumpf -->
+                <div class="boat-stage">
+                    <div class="boat-side-headers">
+                        <div class="side-label-left">
+                            SEITE LINKS<br>
+                            <span id="boatLeftSideWeight" style="font-size:0.86rem; color:#fff;">0,0 kg</span>
+                        </div>
+                        <div class="bow-label">▲ BUG OBEN • HECK UNTEN ▼</div>
+                        <div class="side-label-right">
+                            SEITE RECHTS<br>
+                            <span id="boatRightSideWeight" style="font-size:0.86rem; color:#fff;">0,0 kg</span>
+                        </div>
+                    </div>
+
+                    <!-- Vertikaler Drachenboot-Rumpf (90° gedreht: Bug oben, Heck unten) -->
+                    <div class="boat-vertical-frame">
+                        <!-- Drachenkopf am Bug -->
+                        <svg class="boat-dragon-head-svg" viewBox="0 0 140 92" aria-hidden="true">
+                            <!-- Bugspitze & Hals -->
+                            <path d="M52,90 L56,46 Q70,12 84,46 L88,90 Z" fill="#b91c1c" stroke="#fbbf24" stroke-width="2.5"/>
+                            <!-- Hörner / Mähne -->
+                            <path d="M56,48 L36,24 L50,36 L44,14 L62,32" fill="#f59e0b" stroke="#fef08a" stroke-width="1.5"/>
+                            <path d="M84,48 L104,24 L90,36 L96,14 L78,32" fill="#f59e0b" stroke="#fef08a" stroke-width="1.5"/>
+                            <!-- Schnauze & Nüstern -->
+                            <ellipse cx="70" cy="22" rx="13" ry="16" fill="#dc2626" stroke="#fde047" stroke-width="2"/>
+                            <circle cx="63" cy="25" r="3" fill="#fef08a"/>
+                            <circle cx="77" cy="25" r="3" fill="#fef08a"/>
+                            <circle cx="63" cy="25" r="1.3" fill="#111827"/>
+                            <circle cx="77" cy="25" r="1.3" fill="#111827"/>
+                            <path d="M64,12 Q70,6 76,12" fill="none" stroke="#fef08a" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+
+                        <div class="boat-bow-cap">
+                            <span class="dragon-head-badge">BUG • DRACHENKOPF</span>
+                        </div>
+                        <div class="boat-center-keel"></div>
+
+                        <!-- Sitzbänke & Sonderplätze mit direktem Bankgewicht & Schlagkraft/Ausdauer -->
+                        <div id="seatsContainer" class="seats-overlay"></div>
+
+                        <div class="boat-stern-cap">HECK • STEUER</div>
+
+                        <!-- Drachenschwanz & Steuerruder am Heck -->
+                        <svg class="boat-dragon-tail-svg" viewBox="0 0 140 96" aria-hidden="true">
+                            <!-- Steuerruder -->
+                            <line x1="70" y1="6" x2="70" y2="92" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/>
+                            <rect x="65" y="66" width="10" height="26" rx="3" fill="#94a3b8" stroke="#f8fafc" stroke-width="1"/>
+                            <!-- Drachenschwanz-Flosse -->
+                            <path d="M54,4 L62,48 Q70,74 78,48 L86,4 Z" fill="#b91c1c" stroke="#fbbf24" stroke-width="2.5"/>
+                            <path d="M62,44 L44,64 L66,58 L70,76 L74,58 L96,64 L78,44 Z" fill="#f59e0b" stroke="#fef08a" stroke-width="1.5"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- RECHTE SPALTE: TRIMM, MINDERHEITENQUOTE, PHYSIK & BERECHNUNG -->
+        <section id="panelTrim" class="panel panel-trim">
+            <div class="panel-header">
+                <h2>⚖️ Trimm, Quote &amp; Berechnung</h2>
+                <button type="button" class="btn btn-sm btn-primary" onclick="runAutoTrim()">✨ Auto-Trimm</button>
+            </div>
+            <div class="panel-body">
+
+                <!-- Regatta-Minderheitenquote -->
+                <div style="background:rgba(15,23,42,0.65); border:1px solid var(--border-color); border-radius:10px; padding:0.6rem; margin-bottom:0.65rem;">
+                    <div style="font-size:0.75rem; font-weight:700; color:#7dd3fc; margin-bottom:0.35rem;">Regatta-Minderheitenquote</div>
+                    <div class="form-grid-2">
+                        <div>
+                            <label class="field-label" for="quotaGenderSelect">Pflicht-Geschlecht</label>
+                            <select id="quotaGenderSelect" onchange="updateTrimSettingsFromInputs()">
+                                <option value="NONE">Keine Vorgabe</option>
+                                <option value="W">Weiblich (W)</option>
+                                <option value="M">Männlich (M)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="field-label" for="quotaMinCount">Mindestanzahl im Boot</label>
+                            <input type="number" id="quotaMinCount" min="0" max="20" value="0" onchange="updateTrimSettingsFromInputs()">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="quotaStatusBanner" class="quota-status-banner quota-ok">Quote: Keine Mindestquote aktiv</div>
+
+                <!-- Ziel-Trimm Bug/Heck in Prozent -->
+                <div style="background:rgba(15,23,42,0.65); border:1px solid var(--border-color); border-radius:10px; padding:0.6rem; margin-bottom:0.65rem;">
+                    <div style="display:flex; justify-content:space-between; font-size:0.74rem; font-weight:700; margin-bottom:0.25rem;">
+                        <span style="color:#94a3b8;">Ziel-Verteilung Bug / Heck:</span>
+                        <span id="targetBowPctDisplay" style="color:#fcd34d;">50,0% Bug</span>
+                    </div>
+                    <input type="range" id="targetBowPctSlider" min="45" max="55" step="0.5" value="50" oninput="updateTrimSettingsFromInputs()" style="width:100%;">
+                    <div style="display:flex; justify-content:space-between; font-size:0.66rem; color:var(--text-dim);">
+                        <span>45% Bug (Hecklastig)</span>
+                        <span>50% Neutral</span>
+                        <span>55% Bug (Buglastig)</span>
+                    </div>
+                </div>
+
+                <!-- Kennzahlen-Kacheln -->
+                <div class="kpi-grid">
+                    <div class="kpi-box">
+                        <div class="kpi-label">Crew-Gesamtgewicht</div>
+                        <div class="kpi-value" id="kpiTotalWeight">0,0 kg</div>
+                        <div class="kpi-sub" id="kpiCrewCount">0 / 22 Plätze besetzt</div>
+                    </div>
+                    <div class="kpi-box">
+                        <div class="kpi-label">Besetzung &amp; Schnitt</div>
+                        <div class="kpi-value" id="kpiGenderMix">0 W / 0 M / 0 D</div>
+                        <div class="kpi-sub" id="kpiAvgScores">Kraft Ø 0,0 • Ausd Ø 0,0</div>
+                    </div>
+                    <div class="kpi-box">
+                        <div class="kpi-label">Seitenlage (% L / % R)</div>
+                        <div class="kpi-value" id="kpiSideSplit">50,0% / 50,0%</div>
+                        <div class="kpi-sub" id="kpiSideDiff">Differenz: 0,0 kg</div>
+                    </div>
+                    <div class="kpi-box">
+                        <div class="kpi-label">Längstrimm (% Bug / % Heck)</div>
+                        <div class="kpi-value" id="kpiForeAftSplit">50,0% / 50,0%</div>
+                        <div class="kpi-sub" id="kpiForeAftDiff">Trimm im Zielbereich</div>
+                    </div>
+                </div>
+
+                <!-- Seitliche Krängungs-Anzeige -->
+                <div class="balance-meter">
+                    <div style="display:flex; justify-content:space-between; font-size:0.72rem; font-weight:700;">
+                        <span style="color:#7dd3fc;">LINKS</span>
+                        <span id="sideBalanceText" style="color:#6ee7b7;">Ausgeglichen (0,0%)</span>
+                        <span style="color:#5eead4;">RECHTS</span>
+                    </div>
+                    <div class="meter-track">
+                        <div class="meter-center-mark"></div>
+                        <div id="sideMeterFill" class="meter-fill" style="width:50%; background:#10b981;"></div>
+                    </div>
+                </div>
+
+                <!-- Seitenansicht Längstrimm (Skizze) -->
+                <div class="trim-diagram-box">
+                    <svg width="110" height="54" viewBox="0 0 110 54" aria-hidden="true">
+                        <line x1="4" y1="32" x2="106" y2="32" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="3 3"/>
+                        <g id="pitchBoatGroup" transform="rotate(0 55 27)">
+                            <path d="M12,26 Q55,36 98,26 L92,20 L18,20 Z" fill="#b45309" stroke="#fde047" stroke-width="1.5"/>
+                            <path d="M94,22 L104,13 L99,24 Z" fill="#dc2626"/>
+                            <path d="M16,22 L7,12 L12,24 Z" fill="#dc2626"/>
+                        </g>
+                    </svg>
+                    <div style="font-size:0.73rem;">
+                        <div style="font-weight:700; color:#f1f5f9;" id="pitchPercentLabel">50,0% Bug / 50,0% Heck</div>
+                        <div style="color:#94a3b8;" id="pitchTargetCompare">Ziel-Vorgabe: 50,0% Bug</div>
+                        <div style="color:#64748b; font-size:0.67rem;">Skizze zeigt Neigung bewusst verstärkt</div>
+                    </div>
+                </div>
+
+                <!-- Transparente Berechnungs-Erklärung -->
+                <div class="info-box">
+                    <h3>📐 Wie berechnet DragonTrim die Werte?</h3>
+                    <div id="calculationBreakdown"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL: SITZPLATZ BESETZEN / UMSETZEN / RAUSNEHMEN -->
+    <div id="seatPickerModal" class="modal-backdrop" onclick="if(event.target===this) closeSeatPicker()">
+        <div class="modal-card">
+            <div class="panel-header">
+                <h2 id="seatPickerTitle">Sitzplatz verwalten</h2>
+                <button type="button" class="btn btn-sm" onclick="closeSeatPicker()">✕</button>
+            </div>
+            <div id="seatPickerActionsBar" style="padding:0.55rem 0.85rem; border-bottom:1px solid var(--border-color); display:flex; flex-wrap:wrap; gap:0.4rem; background:rgba(15,23,42,0.45);"></div>
+            <div style="padding:0.55rem 0.85rem; border-bottom:1px solid var(--border-color);">
+                <input type="text" id="seatPickerSearch" oninput="renderSeatPickerList()" placeholder="Verfügbare Person suchen...">
+            </div>
+            <div id="seatPickerList" class="picker-list"></div>
+        </div>
+    </div>
+
+    <!-- MODAL: NOCH ZUR VERFÜGUNG STEHENDE PERSONEN -->
+    <div id="availableSquadModal" class="modal-backdrop" onclick="if(event.target===this) closeAvailableSquadModal()">
+        <div class="modal-card">
+            <div class="panel-header">
+                <h2>Noch zur Verfügung stehende Personen</h2>
+                <button type="button" class="btn btn-sm" onclick="closeAvailableSquadModal()">✕</button>
+            </div>
+            <div class="panel-body" style="padding-bottom:0.4rem;">
+                <p style="font-size:0.74rem; color:var(--text-muted); margin-bottom:0.5rem;">
+                    Zeigt alle <strong>nicht gesperrten</strong> Personen. Du kannst freie Personen auswählen oder sitzende Personen direkt <strong>nur rausnehmen</strong>.
+                </p>
+                <div style="display:flex; gap:0.4rem;">
+                    <input type="text" id="availableSquadSearch" oninput="renderAvailableSquadModal()" placeholder="Name suchen...">
+                    <select id="availableSquadFilter" onchange="renderAvailableSquadModal()" style="width:145px;">
+                        <option value="FREE_ONLY">Nur freie (nicht im Boot)</option>
+                        <option value="ALL_ACTIVE">Alle verfügbaren</option>
+                    </select>
+                </div>
+            </div>
+            <div id="availableSquadList" class="picker-list"></div>
+        </div>
+    </div>
+
+    <!-- MODAL: LOKALES BACKUP (JSON / CSV) & DATENSCHUTZ -->
+    <div id="dataModal" class="modal-backdrop" onclick="if(event.target===this) closeDataModal()">
+        <div class="modal-card">
+            <div class="panel-header">
+                <h2 id="dataModalTitle">Lokale Datensicherung (JSON / CSV)</h2>
+                <button type="button" class="btn btn-sm" onclick="closeDataModal()">✕</button>
+            </div>
+            <div class="panel-body" style="display:flex; flex-direction:column; gap:0.65rem; overflow-y:auto;">
+                <p style="font-size:0.75rem; color:#6ee7b7; background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.35); padding:0.5rem 0.65rem; border-radius:8px;">
+                    🔒 <strong>Datenschutz-Garantie:</strong> Daten werden ausschließlich lokal in deinem Browser (<code>localStorage</code>) oder in Dateien auf deinem Gerät gespeichert – niemals auf GitHub oder einem Server.
+                </p>
+
+                <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+                    <button type="button" class="btn btn-sm btn-success" onclick="downloadJsonFile()">⬇️ JSON-Datei speichern</button>
+                    <button type="button" class="btn btn-sm" onclick="downloadCsvFile()">⬇️ CSV-Datei speichern</button>
+                    <label class="btn btn-sm" style="cursor:pointer;">
+                        ⬆️ Datei vom Gerät laden
+                        <input type="file" id="importFileInput" accept=".json,.csv,text/csv,application/json" style="display:none;" onchange="handleFileImport(event)">
+                    </label>
+                </div>
+
+                <div>
+                    <label class="field-label" for="dataTransferTextarea">JSON- oder CSV-Daten (Kopieren / Einfügen)</label>
+                    <textarea id="dataTransferTextarea" rows="8" style="font-family:monospace; font-size:0.72rem;"></textarea>
+                </div>
+
+                <div style="display:flex; justify-content:flex-end; gap:0.4rem;">
+                    <button type="button" class="btn btn-sm" onclick="closeDataModal()">Schließen</button>
+                    <button type="button" class="btn btn-sm btn-primary" onclick="applyTextareaImport()">Daten aus Textfeld übernehmen</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST MELDUNG -->
+    <div id="toastBanner" class="toast-banner"></div>
+
+    <script>
+        /* =====================================================================
+           ZUSTANDSVERWALTUNG (100% LOKAL IM BROWSER)
+           ===================================================================== */
+        const STORAGE_KEY = 'dragontrim_local_state_v2';
+
+        const DEFAULT_STATE = {
+            boatType: 'STANDARD', // 'STANDARD' (10 Bänke = 20 Paddler) oder 'SMALL' (5 Bänke = 10 Paddler)
+            hideWeights: false,   // Datenschutz-Schalter zum Ausblenden aller Gewichte
+            quotaGender: 'NONE',  // 'NONE', 'W', 'M'
+            quotaMinCount: 0,
+            targetBowPct: 50.0,   // Gewünschter Bug-Gewichtsanteil in % (45% bis 55%)
+            selectedPaddlerId: null,
+            swapSourceSeatKey: null,
+            paddlers: [
+                { id: 'p1', name: 'Lea K.', weight: 64.0, gender: 'W', side: 'L', height: 170, power: 7, endurance: 8, tech: 8, exp: 7, role: 'Schlag', note: 'Sauberer Takt auf Bank 1', active: true },
+                { id: 'p2', name: 'Tom B.', weight: 84.5, gender: 'M', side: 'R', height: 184, power: 8, endurance: 7, tech: 7, exp: 8, role: 'Schlag', note: 'Guter Rhythmus rechts', active: true },
+                { id: 'p3', name: 'Mia S.', weight: 61.5, gender: 'W', side: 'B', height: 167, power: 6, endurance: 8, tech: 9, exp: 6, role: 'Paddler', note: 'Sehr ausdauernd', active: true },
+                { id: 'p4', name: 'Jan H.', weight: 88.0, gender: 'M', side: 'B', height: 186, power: 9, endurance: 8, tech: 7, exp: 8, role: 'Paddler', note: 'Starker Druck im Mittelboot', active: true },
+                { id: 'p5', name: 'Nora W.', weight: 66.0, gender: 'W', side: 'L', height: 172, power: 7, endurance: 7, tech: 7, exp: 6, role: 'Paddler', note: '', active: true },
+                { id: 'p6', name: 'Max R.', weight: 81.0, gender: 'M', side: 'R', height: 181, power: 8, endurance: 7, tech: 6, exp: 7, role: 'Paddler', note: '', active: true },
+                { id: 'p7', name: 'Klara D.', weight: 63.0, gender: 'W', side: 'R', height: 169, power: 6, endurance: 9, tech: 8, exp: 7, role: 'Paddler', note: '500m-Spezialistin', active: true },
+                { id: 'p8', name: 'Paul F.', weight: 86.0, gender: 'M', side: 'L', height: 185, power: 8, endurance: 8, tech: 7, exp: 7, role: 'Paddler', note: '', active: true },
+                { id: 'p9', name: 'Sina V.', weight: 65.5, gender: 'W', side: 'B', height: 171, power: 7, endurance: 7, tech: 8, exp: 6, role: 'Paddler', note: '', active: true },
+                { id: 'p10', name: 'Ben G.', weight: 79.5, gender: 'M', side: 'B', height: 179, power: 7, endurance: 8, tech: 8, exp: 6, role: 'Paddler', note: '', active: true },
+                { id: 'p11', name: 'Trommler Alex', weight: 74.0, gender: 'D', side: 'B', height: 177, power: 6, endurance: 9, tech: 9, exp: 8, role: 'Trommler', note: 'Gleichmäßiger Schlag', active: true },
+                { id: 'p12', name: 'Steuer Chris', weight: 82.0, gender: 'M', side: 'B', height: 182, power: 7, endurance: 8, tech: 9, exp: 9, role: 'Steuermann', note: 'Ruhige Kurskorrektur', active: true }
+            ],
+            seats: {}
+        };
+
+        let appState = cloneDefaultState();
+        let activePickerSeatKey = null;
+
+        function cloneDefaultState() {
+            return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById('toastBanner');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.add('show');
+            clearTimeout(showToast._timer);
+            showToast._timer = setTimeout(() => {
+                el.classList.remove('show');
+            }, 2800);
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function formatWeightDisplay(kg, includeUnit = true) {
+            if (appState.hideWeights) {
+                return includeUnit ? '*** kg' : '***';
+            }
+            const val = Number(kg || 0).toFixed(1).replace('.', ',');
+            return includeUnit ? `${val} kg` : val;
+        }
+
+        function getBenchCount() {
+            return appState.boatType === 'SMALL' ? 5 : 10;
+        }
+
+        function getAllSeatKeys() {
+            const keys = ['DRUM'];
+            const benches = getBenchCount();
+            for (let b = 1; b <= benches; b++) {
+                keys.push(`B${b}_L`);
+                keys.push(`B${b}_R`);
+            }
+            keys.push('HELM');
+            return keys;
+        }
+
+        function formatSeatName(seatKey) {
+            if (seatKey === 'DRUM') return 'Trommler';
+            if (seatKey === 'HELM') return 'Steuermann';
+            const match = seatKey.match(/^B(\d+)_(L|R)$/);
+            if (!match) return seatKey;
+            return `Bank ${match[1]} ${match[2] === 'L' ? 'Links' : 'Rechts'}`;
+        }
+
+        function ensureSeatStructure() {
+            if (!appState.seats || typeof appState.seats !== 'object') {
+                appState.seats = {};
+            }
+            const validIds = new Set(appState.paddlers.map(p => p.id));
+            const allKeys = getAllSeatKeys();
+
+            allKeys.forEach(k => {
+                if (!appState.seats[k]) {
+                    appState.seats[k] = { paddlerId: null, locked: false };
+                } else {
+                    const pid = appState.seats[k].paddlerId;
+                    const p = appState.paddlers.find(x => x.id === pid);
+                    // Gesperrte (active === false) oder gelöschte Personen dürfen nicht im Boot sitzen
+                    if (!pid || !validIds.has(pid) || (p && p.active === false)) {
+                        appState.seats[k].paddlerId = null;
+                        appState.seats[k].locked = false;
+                    }
+                }
+            });
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (err) {
+                console.warn('Lokaler Speicher nicht verfügbar:', err);
+            }
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) {
+                    appState = cloneDefaultState();
+                    ensureSeatStructure();
+                    return;
+                }
+                const parsed = JSON.parse(raw);
+                appState = {
+                    ...cloneDefaultState(),
+                    ...parsed,
+                    paddlers: Array.isArray(parsed.paddlers) ? parsed.paddlers.map(p => ({
+                        ...p,
+                        endurance: typeof p.endurance === 'number' ? p.endurance : (typeof p.power === 'number' ? p.power : 6),
+                        tech: typeof p.tech === 'number' ? p.tech : 6,
+                        exp: typeof p.exp === 'number' ? p.exp : 5,
+                        active: p.active !== false
+                    })) : cloneDefaultState().paddlers,
+                    seats: parsed.seats && typeof parsed.seats === 'object' ? parsed.seats : {}
+                };
+                ensureSeatStructure();
+            } catch (err) {
+                console.error('Fehler beim Laden lokaler Daten:', err);
+                appState = cloneDefaultState();
+                ensureSeatStructure();
+            }
+        }
+
+        function clearBrowserStorageData() {
+            try {
+                localStorage.removeItem(STORAGE_KEY);
+            } catch (err) {
+                console.error(err);
+            }
+            appState = cloneDefaultState();
+            ensureSeatStructure();
+            syncControlsFromState();
+            renderAll();
+            showToast('Lokale Browserdaten gelöscht und auf Standard zurückgesetzt.');
+        }
+
+        /* =====================================================================
+           DATENSCHUTZ (GEWICHTE EIN-/AUSBLENDEN) & MOBILE TABS
+           ===================================================================== */
+        function toggleWeightPrivacy() {
+            appState.hideWeights = !appState.hideWeights;
+            saveState();
+            syncControlsFromState();
+            renderAll();
+            showToast(appState.hideWeights ? 'Gewichte zum Datenschutz ausgeblendet.' : 'Gewichte wieder eingeblendet.');
+        }
+
+        function syncControlsFromState() {
+            const btn = document.getElementById('privacyWeightBtn');
+            const icon = document.getElementById('privacyWeightIcon');
+            const label = document.getElementById('privacyWeightLabel');
+            if (btn && icon && label) {
+                if (appState.hideWeights) {
+                    btn.classList.add('active');
+                    icon.textContent = '👁️';
+                    label.textContent = 'Gewichte einblenden';
+                } else {
+                    btn.classList.remove('active');
+                    icon.textContent = '🙈';
+                    label.textContent = 'Gewichte ausblenden';
+                }
+            }
+
+            document.getElementById('modeStandardBtn')?.classList.toggle('btn-primary', appState.boatType === 'STANDARD');
+            document.getElementById('modeSmallBtn')?.classList.toggle('btn-primary', appState.boatType === 'SMALL');
+
+            const qGender = document.getElementById('quotaGenderSelect');
+            const qCount = document.getElementById('quotaMinCount');
+            const bowSlider = document.getElementById('targetBowPctSlider');
+            if (qGender) qGender.value = appState.quotaGender || 'NONE';
+            if (qCount) qCount.value = appState.quotaMinCount ?? 0;
+            if (bowSlider) bowSlider.value = appState.targetBowPct ?? 50;
+        }
+
+        function switchMobileTab(tabName) {
+            const map = {
+                boat: 'panelBoat',
+                squad: 'panelSquad',
+                trim: 'panelTrim'
+            };
+            Object.entries(map).forEach(([key, panelId]) => {
+                document.getElementById(panelId)?.classList.toggle('mobile-active', key === tabName);
+                const btnId = 'mTab' + key.charAt(0).toUpperCase() + key.slice(1);
+                document.getElementById(btnId)?.classList.toggle('active', key === tabName);
+            });
+        }
+
+        /* =====================================================================
+           KADER-VERWALTUNG, SPERREN & EIGENSCHAFTEN
+           ===================================================================== */
+        function getSeatOfPaddler(paddlerId) {
+            if (!appState.seats) return null;
+            for (const [seatKey, seat] of Object.entries(appState.seats)) {
+                if (seat && seat.paddlerId === paddlerId) return seatKey;
+            }
+            return null;
+        }
+
+        function handlePaddlerSubmit(event) {
+            event.preventDefault();
+            const editId = document.getElementById('editPaddlerId').value;
+            const name = document.getElementById('pName').value.trim();
+            const weight = parseFloat(document.getElementById('pWeight').value);
+            const gender = document.getElementById('pGender').value;
+            const side = document.getElementById('pSide').value;
+            const height = parseInt(document.getElementById('pHeight').value, 10) || 175;
+            const power = clampScore(document.getElementById('pPower').value, 6);
+            const endurance = clampScore(document.getElementById('pEndurance').value, 6);
+            const tech = clampScore(document.getElementById('pTech').value, 6);
+            const exp = clampScore(document.getElementById('pExp').value, 5);
+            const role = document.getElementById('pRole').value;
+            const note = document.getElementById('pNote').value.trim();
+
+            if (!name || isNaN(weight) || weight <= 0) {
+                showToast('Bitte gültigen Namen und Gewicht angeben.');
+                return;
+            }
+
+            if (editId) {
+                const idx = appState.paddlers.findIndex(p => p.id === editId);
+                if (idx !== -1) {
+                    appState.paddlers[idx] = {
+                        ...appState.paddlers[idx],
+                        name, weight, gender, side, height, power, endurance, tech, exp, role, note
+                    };
+                    showToast(`${name} aktualisiert.`);
+                }
+            } else {
+                appState.paddlers.push({
+                    id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                    name, weight, gender, side, height, power, endurance, tech, exp, role, note,
+                    active: true
+                });
+                showToast(`${name} zum Kader hinzugefügt.`);
+            }
+
+            saveState();
+            resetPaddlerForm();
+            renderAll();
+        }
+
+        function clampScore(val, fallback) {
+            const n = parseInt(val, 10);
+            if (isNaN(n)) return fallback;
+            return Math.max(1, Math.min(10, n));
+        }
+
+        function editPaddler(id) {
+            const p = appState.paddlers.find(x => x.id === id);
+            if (!p) return;
+            document.getElementById('editPaddlerId').value = p.id;
+            document.getElementById('pName').value = p.name;
+            document.getElementById('pWeight').value = p.weight;
+            document.getElementById('pGender').value = p.gender || 'W';
+            document.getElementById('pSide').value = p.side || 'B';
+            document.getElementById('pHeight').value = p.height || 175;
+            document.getElementById('pPower').value = p.power ?? 6;
+            document.getElementById('pEndurance').value = p.endurance ?? p.power ?? 6;
+            document.getElementById('pTech').value = p.tech ?? 6;
+            document.getElementById('pExp').value = p.exp ?? 5;
+            document.getElementById('pRole').value = p.role || 'Paddler';
+            document.getElementById('pNote').value = p.note || '';
+            document.getElementById('pSubmitBtn').textContent = '💾 Änderungen speichern';
+            document.getElementById('pCancelEditBtn').style.display = 'inline-flex';
+            if (window.innerWidth <= 820) {
+                switchMobileTab('squad');
+            }
+        }
+
+        function resetPaddlerForm() {
+            document.getElementById('paddlerForm')?.reset();
+            document.getElementById('editPaddlerId').value = '';
+            document.getElementById('pPower').value = 6;
+            document.getElementById('pEndurance').value = 6;
+            document.getElementById('pTech').value = 6;
+            document.getElementById('pExp').value = 5;
+            document.getElementById('pSubmitBtn').textContent = '+ Person speichern';
+            document.getElementById('pCancelEditBtn').style.display = 'none';
+        }
+
+        function deletePaddler(id) {
+            const p = appState.paddlers.find(x => x.id === id);
+            Object.values(appState.seats).forEach(seat => {
+                if (seat && seat.paddlerId === id) {
+                    seat.paddlerId = null;
+                    seat.locked = false;
+                }
+            });
+            if (appState.selectedPaddlerId === id) appState.selectedPaddlerId = null;
+            appState.paddlers = appState.paddlers.filter(x => x.id !== id);
+            saveState();
+            renderAll();
+            showToast(`${p ? p.name : 'Person'} aus dem Kader entfernt.`);
+        }
+
+        // Sperrt / entsperrt eine Person (z. B. bei Überhang im Kader oder Verletzung/Pause)
+        function togglePaddlerBlock(id) {
+            const p = appState.paddlers.find(x => x.id === id);
+            if (!p) return;
+            p.active = !p.active;
+            if (!p.active) {
+                Object.values(appState.seats).forEach(seat => {
+                    if (seat && seat.paddlerId === id) {
+                        seat.paddlerId = null;
+                        seat.locked = false;
+                    }
+                });
+                if (appState.selectedPaddlerId === id) appState.selectedPaddlerId = null;
+                showToast(`${p.name} gesperrt (aus Boot entfernt & beim Auto-Trimm ignoriert).`);
+            } else {
+                showToast(`${p.name} wieder verfügbar.`);
+            }
+            saveState();
+            renderAll();
+        }
+
+        function selectPaddlerForPlacement(id) {
+            const p = appState.paddlers.find(x => x.id === id);
+            if (!p || !p.active) {
+                showToast('Gesperrte Personen können nicht platziert werden.');
+                return;
+            }
+            appState.selectedPaddlerId = appState.selectedPaddlerId === id ? null : id;
+            appState.swapSourceSeatKey = null;
+            renderAll();
+            if (appState.selectedPaddlerId) {
+                showToast(`${p.name} ausgewählt – nun einen Sitzplatz im Boot antippen.`);
+                if (window.innerWidth <= 820) switchMobileTab('boat');
+            }
+        }
+
+        /* =====================================================================
+           BOOT BESETZEN, UMSETZEN, TAUSCHEN & EINZELN RAUSNEHMEN
+           ===================================================================== */
+        function setBoatType(type) {
+            appState.boatType = type === 'SMALL' ? 'SMALL' : 'STANDARD';
+            ensureSeatStructure();
+            saveState();
+            syncControlsFromState();
+            renderAll();
+        }
+
+        function handleSeatClick(seatKey) {
+            ensureSeatStructure();
+
+            // Falls gerade ein Umsetz-/Tauschvorgang von einem anderen Sitz aktiv ist
+            if (appState.swapSourceSeatKey && appState.swapSourceSeatKey !== seatKey) {
+                swapOrMoveSeats(appState.swapSourceSeatKey, seatKey);
+                appState.swapSourceSeatKey = null;
+                renderAll();
+                return;
+            }
+
+            // Falls eine verfügbare Person im Kader ausgewählt wurde -> direkt platzieren
+            if (appState.selectedPaddlerId) {
+                const pid = appState.selectedPaddlerId;
+                const p = appState.paddlers.find(x => x.id === pid);
+                if (p && p.active) {
+                    assignPaddlerToSeat(pid, seatKey);
+                    appState.selectedPaddlerId = null;
+                    saveState();
+                    renderAll();
+                    return;
+                }
+            }
+
+            // Ansonsten Sitz-Auswahldialog öffnen
+            openSeatPicker(seatKey);
+        }
+
+        function assignPaddlerToSeat(paddlerId, targetSeatKey) {
+            ensureSeatStructure();
+            const p = appState.paddlers.find(x => x.id === paddlerId);
+            if (!p || !p.active || !appState.seats[targetSeatKey]) return;
+
+            const prevSeatKey = getSeatOfPaddler(paddlerId);
+            const targetSeat = appState.seats[targetSeatKey];
+            const displacedPaddlerId = targetSeat.paddlerId;
+
+            if (prevSeatKey && prevSeatKey !== targetSeatKey) {
+                appState.seats[prevSeatKey].paddlerId = displacedPaddlerId || null;
+                if (!displacedPaddlerId) {
+                    appState.seats[prevSeatKey].locked = false;
+                }
+            }
+
+            targetSeat.paddlerId = paddlerId;
+            showToast(`${p.name} auf ${formatSeatName(targetSeatKey)} gesetzt.`);
+        }
+
+        function swapOrMoveSeats(sourceSeatKey, targetSeatKey) {
+            if (!appState.seats[sourceSeatKey] || !appState.seats[targetSeatKey]) return;
+            const srcPid = appState.seats[sourceSeatKey].paddlerId;
+            const dstPid = appState.seats[targetSeatKey].paddlerId;
+            const srcLocked = appState.seats[sourceSeatKey].locked;
+            const dstLocked = appState.seats[targetSeatKey].locked;
+
+            appState.seats[sourceSeatKey].paddlerId = dstPid || null;
+            appState.seats[sourceSeatKey].locked = dstPid ? dstLocked : false;
+
+            appState.seats[targetSeatKey].paddlerId = srcPid || null;
+            appState.seats[targetSeatKey].locked = srcPid ? srcLocked : false;
+
+            saveState();
+            showToast(`${formatSeatName(sourceSeatKey)} ↔ ${formatSeatName(targetSeatKey)} umgesetzt.`);
+        }
+
+        function startSwapFromSeat(seatKey, event) {
+            if (event) event.stopPropagation();
+            const seat = appState.seats[seatKey];
+            if (!seat || !seat.paddlerId) return;
+            appState.selectedPaddlerId = null;
+            appState.swapSourceSeatKey = appState.swapSourceSeatKey === seatKey ? null : seatKey;
+            renderAll();
+            if (appState.swapSourceSeatKey) {
+                showToast(`Umsetzen aktiv für ${formatSeatName(seatKey)} – Zielplatz antippen.`);
+            }
+        }
+
+        function toggleSeatLock(seatKey, event) {
+            if (event) event.stopPropagation();
+            const seat = appState.seats[seatKey];
+            if (!seat || !seat.paddlerId) return;
+            seat.locked = !seat.locked;
+            saveState();
+            renderAll();
+        }
+
+        function toggleAllSeatLocks() {
+            const occupied = Object.values(appState.seats).filter(s => s && s.paddlerId);
+            if (occupied.length === 0) {
+                showToast('Keine besetzten Plätze zum Pinnen vorhanden.');
+                return;
+            }
+            const anyUnlocked = occupied.some(s => !s.locked);
+            occupied.forEach(s => { s.locked = anyUnlocked; });
+            saveState();
+            renderAll();
+            showToast(anyUnlocked ? 'Alle besetzten Plätze gepinnt.' : 'Alle Pins gelöst.');
+        }
+
+        // Entfernt gezielt eine einzelne Person aus dem Boot, ohne andere umzusetzen
+        function removeSinglePaddlerFromBoat(paddlerId) {
+            if (!paddlerId) return;
+            const p = appState.paddlers.find(x => x.id === paddlerId);
+            const seatKey = getSeatOfPaddler(paddlerId);
+            if (!seatKey) {
+                showToast(`${p ? p.name : 'Person'} sitzt aktuell nicht im Boot.`);
+                return;
+            }
+            appState.seats[seatKey].paddlerId = null;
+            appState.seats[seatKey].locked = false;
+            if (appState.selectedPaddlerId === paddlerId) {
+                appState.selectedPaddlerId = null;
+            }
+            saveState();
+            renderAll();
+            renderAvailableSquadModal();
+            showToast(`${p ? p.name : 'Person'} wurde von ${formatSeatName(seatKey)} herausgenommen.`);
+        }
+
+        function removeSelectedSeatedPerson() {
+            const sel = document.getElementById('quickRemoveSeatedSelect');
+            if (!sel || !sel.value) {
+                showToast('Bitte zuerst eine Person im Boot auswählen.');
+                return;
+            }
+            removeSinglePaddlerFromBoat(sel.value);
+        }
+
+        function updateQuickSeatedDropdown() {
+            const sel = document.getElementById('quickRemoveSeatedSelect');
+            if (!sel) return;
+            const prevVal = sel.value;
+            const seated = [];
+
+            getAllSeatKeys().forEach(key => {
+                const seat = appState.seats[key];
+                if (!seat || !seat.paddlerId) return;
+                const p = appState.paddlers.find(x => x.id === seat.paddlerId);
+                if (p) {
+                    seated.push({
+                        id: p.id,
+                        name: p.name,
+                        seatLabel: formatSeatName(key)
+                    });
+                }
+            });
+
+            sel.innerHTML = `<option value="">-- Person im Boot wählen (${seated.length}) --</option>` +
+                seated.map(item => `<option value="${item.id}">${escapeHtml(item.name)} (${escapeHtml(item.seatLabel)})</option>`).join('');
+
+            if (seated.some(x => x.id === prevVal)) {
+                sel.value = prevVal;
+            }
+        }
+
+        function clearBoatSeats() {
+            Object.values(appState.seats).forEach(seat => {
+                if (seat) {
+                    seat.paddlerId = null;
+                    seat.locked = false;
+                }
+            });
+            appState.swapSourceSeatKey = null;
+            saveState();
+            renderAll();
+            showToast('Alle Sitzplätze im Boot geleert.');
+        }
+
+        /* =====================================================================
+           SITZ-AUSWAHL-MODAL & VERFÜGBARE-PERSONEN-MODAL
+           ===================================================================== */
+        function openSeatPicker(seatKey) {
+            activePickerSeatKey = seatKey;
+            const seat = appState.seats[seatKey] || { paddlerId: null, locked: false };
+            const currentP = seat.paddlerId ? appState.paddlers.find(x => x.id === seat.paddlerId) : null;
+
+            document.getElementById('seatPickerTitle').textContent = `${formatSeatName(seatKey)} verwalten`;
+            document.getElementById('seatPickerSearch').value = '';
+
+            const bar = document.getElementById('seatPickerActionsBar');
+            if (currentP) {
+                bar.innerHTML = `
+                    <span style="font-size:0.76rem; font-weight:700; color:#7dd3fc; align-self:center; margin-right:auto;">
+                        Aktuell: ${escapeHtml(currentP.name)} (${formatWeightDisplay(currentP.weight)})
+                    </span>
+                    <button type="button" class="btn btn-sm" onclick="closeSeatPicker(); startSwapFromSeat('${seatKey}');">↔ Umsetzen/Tauschen</button>
+                    <button type="button" class="btn btn-sm" onclick="toggleSeatLock('${seatKey}'); openSeatPicker('${seatKey}');">${seat.locked ? '🔓 Lösen' : '🔒 Pinnen'}</button>
+                    <button type="button" class="btn btn-sm btn-danger" onclick="removeSinglePaddlerFromBoat('${currentP.id}'); closeSeatPicker();">Nur rausnehmen</button>
+                `;
+            } else {
+                bar.innerHTML = `<span style="font-size:0.75rem; color:var(--text-muted);">Platz ist derzeit frei. Wähle unten eine verfügbare Person:</span>`;
+            }
+
+            renderSeatPickerList();
+            document.getElementById('seatPickerModal').classList.add('open');
+        }
+
+        function closeSeatPicker() {
+            activePickerSeatKey = null;
+            document.getElementById('seatPickerModal').classList.remove('open');
+        }
+
+        function renderSeatPickerList() {
+            const listEl = document.getElementById('seatPickerList');
+            if (!listEl || !activePickerSeatKey) return;
+            const q = (document.getElementById('seatPickerSearch')?.value || '').toLowerCase();
+
+            const candidates = appState.paddlers.filter(p => {
+                if (!p.active) return false; // Gesperrte Personen nie anbieten
+                if (q && !p.name.toLowerCase().includes(q)) return false;
+                return true;
+            });
+
+            if (candidates.length === 0) {
+                listEl.innerHTML = `<div style="text-align:center; padding:1rem; font-size:0.8rem; color:var(--text-muted);">Keine verfügbaren Personen gefunden.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = candidates.map(p => {
+                const seatedAt = getSeatOfPaddler(p.id);
+                const statusLabel = seatedAt
+                    ? (seatedAt === activePickerSeatKey ? 'Sitzt hier' : `Sitzt: ${formatSeatName(seatedAt)} (wird umgesetzt)`)
+                    : 'Frei';
+                const endVal = typeof p.endurance === 'number' ? p.endurance : p.power;
+                return `
+                    <div class="picker-item" onclick="pickPersonForActiveSeat('${p.id}')">
+                        <div>
+                            <div style="display:flex; align-items:center; gap:0.35rem; font-weight:700; font-size:0.86rem;">
+                                <span>${escapeHtml(p.name)}</span>
+                                <span class="badge badge-${p.gender}">${p.gender}</span>
+                                <span class="badge badge-${p.side}">${p.side}</span>
+                            </div>
+                            <div style="font-size:0.72rem; color:var(--text-muted);">
+                                ${formatWeightDisplay(p.weight)} • Kraft ${p.power} • Ausd ${endVal} • Tech ${p.tech} • ${statusLabel}
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-primary">Setzen</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function pickPersonForActiveSeat(paddlerId) {
+            if (!activePickerSeatKey) return;
+            assignPaddlerToSeat(paddlerId, activePickerSeatKey);
+            saveState();
+            closeSeatPicker();
+            renderAll();
+        }
+
+        function openAvailableSquadModal() {
+            document.getElementById('availableSquadSearch').value = '';
+            renderAvailableSquadModal();
+            document.getElementById('availableSquadModal').classList.add('open');
+        }
+
+        function closeAvailableSquadModal() {
+            document.getElementById('availableSquadModal').classList.remove('open');
+        }
+
+        function renderAvailableSquadModal() {
+            const listEl = document.getElementById('availableSquadList');
+            if (!listEl) return;
+            const query = (document.getElementById('availableSquadSearch')?.value || '').toLowerCase();
+            const mode = document.getElementById('availableSquadFilter')?.value || 'FREE_ONLY';
+
+            const activePool = appState.paddlers.filter(p => p.active);
+            const filtered = activePool.filter(p => {
+                if (query && !p.name.toLowerCase().includes(query)) return false;
+                const seatedAt = getSeatOfPaddler(p.id);
+                if (mode === 'FREE_ONLY' && seatedAt) return false;
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `<div style="text-align:center; padding:1rem; font-size:0.8rem; color:var(--text-muted);">Keine passenden verfügbaren Personen in dieser Ansicht.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(p => {
+                const seatedAt = getSeatOfPaddler(p.id);
+                const endVal = typeof p.endurance === 'number' ? p.endurance : p.power;
+                const stateTxt = seatedAt
+                    ? `<span style="color:#38bdf8; font-weight:700;">Im Boot: ${escapeHtml(formatSeatName(seatedAt))}</span>`
+                    : `<span style="color:#6ee7b7; font-weight:700;">Frei verfügbar</span>`;
+
+                const actionBtn = seatedAt
+                    ? `<button type="button" class="btn btn-sm btn-danger" onclick="event.stopPropagation(); removeSinglePaddlerFromBoat('${p.id}');">Nur rausnehmen</button>`
+                    : `<button type="button" class="btn btn-sm btn-primary" onclick="event.stopPropagation(); selectPaddlerForPlacement('${p.id}'); closeAvailableSquadModal();">Wählen</button>`;
+
+                return `
+                    <div class="picker-item" onclick="${seatedAt ? `removeSinglePaddlerFromBoat('${p.id}')` : `selectPaddlerForPlacement('${p.id}'); closeAvailableSquadModal();`}">
+                        <div>
+                            <div style="display:flex; align-items:center; gap:0.35rem; font-weight:700; font-size:0.86rem;">
+                                <span>${escapeHtml(p.name)}</span>
+                                <span class="badge badge-${p.gender}">${p.gender}</span>
+                                <span class="badge badge-${p.side}">${p.side}</span>
+                            </div>
+                            <div style="font-size:0.72rem; color:var(--text-muted);">
+                                ${formatWeightDisplay(p.weight)} • Kraft ${p.power} • Ausd ${endVal} • Tech ${p.tech} • ${stateTxt}
+                            </div>
+                        </div>
+                        ${actionBtn}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        /* =====================================================================
+           AUTO-TRIMM OPTIMIERUNG (QUOTE, SPERREN, PINS, EIGENSCHAFTEN & BUG-%)
+           ===================================================================== */
+        function updateTrimSettingsFromInputs() {
+            const qGender = document.getElementById('quotaGenderSelect')?.value || 'NONE';
+            const qCount = Math.max(0, Math.min(20, parseInt(document.getElementById('quotaMinCount')?.value, 10) || 0));
+            const bowPct = Math.max(45, Math.min(55, parseFloat(document.getElementById('targetBowPctSlider')?.value) || 50));
+
+            appState.quotaGender = qGender;
+            appState.quotaMinCount = qCount;
+            appState.targetBowPct = bowPct;
+
+            const disp = document.getElementById('targetBowPctDisplay');
+            if (disp) disp.textContent = `${bowPct.toFixed(1).replace('.', ',')}% Bug`;
+
+            saveState();
+            renderTelemetryAndPhysics();
+        }
+
+        function runAutoTrim() {
+            ensureSeatStructure();
+            updateTrimSettingsFromInputs();
+
+            // Nur nicht-gesperrte Personen dürfen vergeben werden
+            const eligiblePool = appState.paddlers.filter(p => p.active);
+            const allSeatKeys = getAllSeatKeys();
+
+            // Gepinnte Plätze behalten ihre Personen
+            const pinnedIds = new Set();
+            allSeatKeys.forEach(k => {
+                const s = appState.seats[k];
+                if (s && s.locked && s.paddlerId) {
+                    const p = eligiblePool.find(x => x.id === s.paddlerId);
+                    if (p) {
+                        pinnedIds.add(p.id);
+                    } else {
+                        s.paddlerId = null;
+                        s.locked = false;
+                    }
+                } else if (s) {
+                    s.paddlerId = null;
+                    s.locked = false;
+                }
+            });
+
+            let available = eligiblePool.filter(p => !pinnedIds.has(p.id));
+
+            // 1. Trommler- & Steuermann-Plätze besetzen, falls frei
+            if (!appState.seats['DRUM'].paddlerId && available.length > 0) {
+                available.sort((a, b) => {
+                    const rA = a.role === 'Trommler' ? 2 : (a.role === 'Paddler' ? 1 : 0);
+                    const rB = b.role === 'Trommler' ? 2 : (b.role === 'Paddler' ? 1 : 0);
+                    if (rB !== rA) return rB - rA;
+                    return (b.tech || 5) - (a.tech || 5);
+                });
+                appState.seats['DRUM'].paddlerId = available.shift().id;
+            }
+
+            if (!appState.seats['HELM'].paddlerId && available.length > 0) {
+                available.sort((a, b) => {
+                    const rA = a.role === 'Steuermann' ? 2 : (a.role === 'Paddler' ? 1 : 0);
+                    const rB = b.role === 'Steuermann' ? 2 : (b.role === 'Paddler' ? 1 : 0);
+                    if (rB !== rA) return rB - rA;
+                    return (b.exp || 5) - (a.exp || 5);
+                });
+                appState.seats['HELM'].paddlerId = available.shift().id;
+            }
+
+            // Offene Paddler-Sitzplätze bestimmen
+            const benches = getBenchCount();
+            const openPaddleSeats = [];
+            for (let b = 1; b <= benches; b++) {
+                ['L', 'R'].forEach(side => {
+                    const key = `B${b}_${side}`;
+                    if (!appState.seats[key].paddlerId) {
+                        openPaddleSeats.push({ key, bench: b, side });
+                    }
+                });
+            }
+
+            const maxToSeat = Math.min(openPaddleSeats.length, available.length);
+
+            // 2. Minderheitenquote berücksichtigen: Mindestens quotaMinCount Personen des Zielgeschlechts auswählen
+            const targetGender = appState.quotaGender;
+            const minQuota = targetGender !== 'NONE' ? Math.min(appState.quotaMinCount, maxToSeat) : 0;
+
+            // Bereits durch Pins gesetzte Personen des Quotengeschlechts zählen
+            let alreadySeatedQuotaGender = 0;
+            allSeatKeys.forEach(k => {
+                const pid = appState.seats[k]?.paddlerId;
+                if (!pid) return;
+                const p = eligiblePool.find(x => x.id === pid);
+                if (p && p.gender === targetGender) alreadySeatedQuotaGender++;
+            });
+
+            let neededQuotaMore = Math.max(0, minQuota - alreadySeatedQuotaGender);
+
+            // Auswahl der maxToSeat Paddler: zuerst benötigte Quoten-Personen, danach höchste Gesamtleistung
+            const scoredPool = available.map(p => {
+                const endVal = typeof p.endurance === 'number' ? p.endurance : p.power;
+                const perf = (p.power || 5) * 0.35 + endVal * 0.35 + (p.tech || 5) * 0.2 + (p.exp || 5) * 0.1;
+                return { paddler: p, perf };
+            });
+
+            const selectedForBoat = [];
+            if (neededQuotaMore > 0 && targetGender !== 'NONE') {
+                const quotaCandidates = scoredPool
+                    .filter(item => item.paddler.gender === targetGender)
+                    .sort((a, b) => b.perf - a.perf);
+                const takeQ = quotaCandidates.slice(0, neededQuotaMore);
+                takeQ.forEach(x => selectedForBoat.push(x.paddler));
+            }
+
+            const selectedIds = new Set(selectedForBoat.map(p => p.id));
+            const restSorted = scoredPool
+                .filter(item => !selectedIds.has(item.paddler.id))
+                .sort((a, b) => b.perf - a.perf)
+                .map(x => x.paddler);
+
+            for (const p of restSorted) {
+                if (selectedForBoat.length >= maxToSeat) break;
+                selectedForBoat.push(p);
+            }
+
+            // 3. Sortierung für Bug-/Heck-Wunsch (targetBowPct > 50 => schwerere/kräftigere weiter vorn)
+            const bowBias = (appState.targetBowPct - 50) / 5; // -1.0 bis +1.0
+            const orderedByForeAft = [...selectedForBoat].sort((a, b) => {
+                const endA = typeof a.endurance === 'number' ? a.endurance : a.power;
+                const endB = typeof b.endurance === 'number' ? b.endurance : b.power;
+                const scoreA = a.weight + (a.power || 5) * 1.2 + endA * 0.8;
+                const scoreB = b.weight + (b.power || 5) * 1.2 + endB * 0.8;
+                return bowBias >= 0 ? (scoreB - scoreA) : (scoreA - scoreB);
+            });
+
+            // Plätze nach Bank sortieren: zuerst vordere Bänke (Schlagkraft/Technik), dann hintere Bänke (Ausdauer)
+            openPaddleSeats.sort((a, b) => a.bench - b.bench);
+
+            let leftWeight = 0;
+            let rightWeight = 0;
+
+            // Gewichte bereits gepinnter Bänke einrechnen
+            for (let b = 1; b <= benches; b++) {
+                const lPid = appState.seats[`B${b}_L`]?.paddlerId;
+                const rPid = appState.seats[`B${b}_R`]?.paddlerId;
+                const lp = eligiblePool.find(x => x.id === lPid);
+                const rp = eligiblePool.find(x => x.id === rPid);
+                if (lp) leftWeight += lp.weight;
+                if (rp) rightWeight += rp.weight;
+            }
+
+            const remaining = [...orderedByForeAft];
+            for (const slot of openPaddleSeats) {
+                if (remaining.length === 0) break;
+                // Wähle die Person, die zur Seite (L/R) passt und die Seitenbalance ausgleicht
+                let bestIdx = 0;
+                let bestCost = Infinity;
+                const currentDiff = leftWeight - rightWeight;
+
+                for (let i = 0; i < remaining.length; i++) {
+                    const cand = remaining[i];
+                    let cost = 0;
+                    if (cand.side !== 'B' && cand.side !== slot.side) {
+                        cost += 60; // Bevorzugte Seite respektieren
+                    }
+                    const projDiff = slot.side === 'L'
+                        ? (currentDiff + cand.weight)
+                        : (currentDiff - cand.weight);
+                    cost += Math.abs(projDiff) * 1.4;
+
+                    // Schlagleute (Bank 1–2) bevorzugen Paddler mit hoher Schlagkraft & Technik
+                    if (slot.bench <= 2) {
+                        cost -= ((cand.power || 5) * 0.9 + (cand.tech || 5) * 0.8);
+                    } else {
+                        // Hintere Bänke bevorzugen hohe Ausdauer
+                        const endVal = typeof cand.endurance === 'number' ? cand.endurance : cand.power;
+                        cost -= (endVal || 5) * 0.8;
+                    }
+
+                    if (cost < bestCost) {
+                        bestCost = cost;
+                        bestIdx = i;
+                    }
+                }
+
+                const chosen = remaining.splice(bestIdx, 1)[0];
+                appState.seats[slot.key].paddlerId = chosen.id;
+                if (slot.side === 'L') leftWeight += chosen.weight;
+                else rightWeight += chosen.weight;
+            }
+
+            saveState();
+            renderAll();
+            showToast(`Auto-Trimm fertig: ${selectedForBoat.length + pinnedIds.size} Plätze im Boot besetzt.`);
+        }
+
+        /* =====================================================================
+           RENDERING: BOOT-GRAFIK, BÄNKE, KADER & TELEMETRIE
+           ===================================================================== */
+        function renderBoatSvg() {
+            const benches = getBenchCount();
+            const container = document.getElementById('seatsContainer');
+            if (!container) return;
+
+            let leftSideTotal = 0;
+            let rightSideTotal = 0;
+
+            let html = '';
+
+            // Trommler oben (Bugnähe)
+            html += `<div class="special-seat-row">${renderSingleSeatHtml('DRUM', 'Trommler (Bug)')}</div>`;
+
+            // Sitzbänke 1 bis N (von oben/Bug nach unten/Heck)
+            for (let b = 1; b <= benches; b++) {
+                const lKey = `B${b}_L`;
+                const rKey = `B${b}_R`;
+                const lp = getOccupant(lKey);
+                const rp = getOccupant(rKey);
+
+                if (lp) leftSideTotal += lp.weight;
+                if (rp) rightSideTotal += rp.weight;
+
+                const benchWeight = (lp ? lp.weight : 0) + (rp ? rp.weight : 0);
+                const avgPower = getAvgMetric([lp, rp], 'power');
+                const avgEnd = getAvgMetric([lp, rp], 'endurance');
+
+                html += `
+                    <div class="bench-row">
+                        <div class="bench-top-meta">
+                            <span><strong>Bank ${b}</strong> ${b <= 2 ? '(Schlag/Start)' : (b >= benches - 1 ? '(Heck/Ausdauer)' : '(Mitte)')}</span>
+                            <span>Bankgewicht: <strong>${formatWeightDisplay(benchWeight)}</strong> • Kraft Ø ${avgPower} • Ausd Ø ${avgEnd}</span>
+                        </div>
+                        <div class="bench-seats-grid">
+                            ${renderSingleSeatHtml(lKey, `Bank ${b} • L`)}
+                            ${renderSingleSeatHtml(rKey, `Bank ${b} • R`)}
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Steuermann unten (Heck)
+            html += `<div class="special-seat-row">${renderSingleSeatHtml('HELM', 'Steuermann (Heck)')}</div>`;
+
+            container.innerHTML = html;
+
+            const lEl = document.getElementById('boatLeftSideWeight');
+            const rEl = document.getElementById('boatRightSideWeight');
+            if (lEl) lEl.textContent = formatWeightDisplay(leftSideTotal);
+            if (rEl) rEl.textContent = formatWeightDisplay(rightSideTotal);
+
+            const banner = document.getElementById('selectedPlacementBanner');
+            if (banner) {
+                if (appState.swapSourceSeatKey) {
+                    banner.textContent = `↔ Umsetzen aktiv von ${formatSeatName(appState.swapSourceSeatKey)} – Zielplatz antippen.`;
+                } else if (appState.selectedPaddlerId) {
+                    const selP = appState.paddlers.find(x => x.id === appState.selectedPaddlerId);
+                    banner.textContent = `Ausgewählt: ${selP ? selP.name : ''} – Sitzplatz im Boot antippen.`;
+                } else {
+                    banner.textContent = 'Tipp: Sitz antippen zum Besetzen/Umsetzen oder Person ziehen.';
+                }
+            }
+        }
+
+        function getOccupant(seatKey) {
+            const seat = appState.seats[seatKey];
+            if (!seat || !seat.paddlerId) return null;
+            return appState.paddlers.find(p => p.id === seat.paddlerId && p.active) || null;
+        }
+
+        function getAvgMetric(list, field) {
+            const valid = list.filter(Boolean);
+            if (valid.length === 0) return '–';
+            const sum = valid.reduce((acc, p) => {
+                const v = field === 'endurance' ? (typeof p.endurance === 'number' ? p.endurance : p.power) : (p[field] || 0);
+                return acc + v;
+            }, 0);
+            return (sum / valid.length).toFixed(1).replace('.', ',');
+        }
+
+        function renderSingleSeatHtml(seatKey, shortCode) {
+            const seat = appState.seats[seatKey] || { paddlerId: null, locked: false };
+            const p = getOccupant(seatKey);
+            const isSpecial = seatKey === 'DRUM' || seatKey === 'HELM';
+            const isSwapSource = appState.swapSourceSeatKey === seatKey;
+
+            const classes = ['seat-slot'];
+            if (isSpecial) classes.push('special-slot');
+            if (p) classes.push('occupied');
+            if (seat.locked) classes.push('locked-seat');
+            if (isSwapSource) classes.push('drag-over');
+
+            if (!p) {
+                return `
+                    <div class="${classes.join(' ')}"
+                         data-seat-key="${seatKey}"
+                         onclick="handleSeatClick('${seatKey}')"
+                         ondragover="handleSeatDragOver(event)"
+                         ondragleave="handleSeatDragLeave(event)"
+                         ondrop="handleSeatDrop(event, '${seatKey}')">
+                        <div class="seat-info">
+                            <div class="seat-pos-code">${escapeHtml(shortCode)}</div>
+                            <div class="seat-empty-text">+ Frei (antippen)</div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            const endVal = typeof p.endurance === 'number' ? p.endurance : p.power;
+            return `
+                <div class="${classes.join(' ')}"
+                     data-seat-key="${seatKey}"
+                     draggable="true"
+                     onclick="handleSeatClick('${seatKey}')"
+                     ondragstart="handleSeatDragStart(event, '${seatKey}')"
+                     ondragover="handleSeatDragOver(event)"
+                     ondragleave="handleSeatDragLeave(event)"
+                     ondrop="handleSeatDrop(event, '${seatKey}')">
+                    <div class="seat-info">
+                        <div class="seat-pos-code">${escapeHtml(shortCode)} • ${p.gender}</div>
+                        <div class="seat-occupant-name">${escapeHtml(p.name)}</div>
+                        <div class="seat-occupant-sub">${formatWeightDisplay(p.weight)} • K${p.power}/A${endVal}</div>
+                    </div>
+                    <div class="seat-btns">
+                        <button type="button" class="icon-mini-btn" title="Umsetzen oder Tauschen" onclick="startSwapFromSeat('${seatKey}', event)">↔</button>
+                        <button type="button" class="icon-mini-btn ${seat.locked ? 'is-locked' : ''}" title="${seat.locked ? 'Pin lösen' : 'Platz pinnen'}" onclick="toggleSeatLock('${seatKey}', event)">${seat.locked ? '🔒' : '🔓'}</button>
+                        <button type="button" class="icon-mini-btn" title="Nur diese Person aus dem Boot nehmen" onclick="event.stopPropagation(); removeSinglePaddlerFromBoat('${p.id}');">✕</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        /* Drag & Drop für Kaderkarten und Sitzplätze */
+        function handleCardDragStart(event, paddlerId) {
+            const p = appState.paddlers.find(x => x.id === paddlerId);
+            if (!p || !p.active) {
+                event.preventDefault();
+                return;
+            }
+            event.dataTransfer.setData('text/plain', JSON.stringify({ type: 'PADDLER', paddlerId }));
+        }
+
+        function handleSeatDragStart(event, seatKey) {
+            const p = getOccupant(seatKey);
+            if (!p) {
+                event.preventDefault();
+                return;
+            }
+            event.dataTransfer.setData('text/plain', JSON.stringify({ type: 'SEAT', seatKey }));
+        }
+
+        function handleSeatDragOver(event) {
+            event.preventDefault();
+            event.currentTarget.classList.add('drag-over');
+        }
+
+        function handleSeatDragLeave(event) {
+            event.currentTarget.classList.remove('drag-over');
+        }
+
+        function handleSeatDrop(event, targetSeatKey) {
+            event.preventDefault();
+            event.currentTarget.classList.remove('drag-over');
+            try {
+                const raw = event.dataTransfer.getData('text/plain');
+                if (!raw) return;
+                const payload = JSON.parse(raw);
+                if (payload.type === 'PADDLER' && payload.paddlerId) {
+                    assignPaddlerToSeat(payload.paddlerId, targetSeatKey);
+                    saveState();
+                    renderAll();
+                } else if (payload.type === 'SEAT' && payload.seatKey) {
+                    swapOrMoveSeats(payload.seatKey, targetSeatKey);
+                    renderAll();
+                }
+            } catch (err) {
+                console.error('Drop-Fehler:', err);
+            }
+        }
+
+        function renderSquadList() {
+            const listEl = document.getElementById('squadList');
+            if (!listEl) return;
+
+            const totalCount = appState.paddlers.length;
+            const activeCount = appState.paddlers.filter(p => p.active).length;
+            const blockedCount = totalCount - activeCount;
+            const seatedCount = getAllSeatKeys().filter(k => Boolean(getOccupant(k))).length;
+            const freeCount = appState.paddlers.filter(p => p.active && !getSeatOfPaddler(p.id)).length;
+
+            document.getElementById('cntAvailable').textContent = activeCount;
+            document.getElementById('cntBlocked').textContent = blockedCount;
+            document.getElementById('cntSeated').textContent = seatedCount;
+
+            const poolBtnCountEl = document.getElementById('availablePoolBtnCount');
+            if (poolBtnCountEl) poolBtnCountEl.textContent = `${freeCount}/${activeCount}`;
+
+            const hdrAvailEl = document.getElementById('headerAvailableCount');
+            if (hdrAvailEl) hdrAvailEl.textContent = `${freeCount}/${activeCount}`;
+
+            updateQuickSeatedDropdown();
+
+            const searchQ = (document.getElementById('squadSearch')?.value || '').toLowerCase();
+            const statusFilter = document.getElementById('squadStatusFilter')?.value || 'ALL';
+
+            const filtered = appState.paddlers.filter(p => {
+                if (statusFilter === 'ACTIVE' && !p.active) return false;
+                if (statusFilter === 'BLOCKED' && p.active) return false;
+                if (searchQ) {
+                    const hay = `${p.name} ${p.role || ''} ${p.note || ''} ${p.gender} ${p.side}`.toLowerCase();
+                    if (!hay.includes(searchQ)) return false;
+                }
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `<div style="text-align:center; padding:1rem; font-size:0.78rem; color:var(--text-muted);">Keine Kader-Einträge für diesen Filter.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(p => {
+                const seatedAt = getSeatOfPaddler(p.id);
+                const isSelected = appState.selectedPaddlerId === p.id;
+                const endVal = typeof p.endurance === 'number' ? p.endurance : p.power;
+
+                const cardClasses = ['paddler-card'];
+                if (!p.active) cardClasses.push('blocked-member');
+                if (isSelected) cardClasses.push('selected');
+
+                return `
+                    <div class="${cardClasses.join(' ')}"
+                         draggable="${p.active ? 'true' : 'false'}"
+                         ondragstart="handleCardDragStart(event, '${p.id}')"
+                         onclick="${p.active ? `selectPaddlerForPlacement('${p.id}')` : ''}">
+                        <div class="paddler-main">
+                            <div class="paddler-name-row">
+                                <span class="paddler-name">${escapeHtml(p.name)}</span>
+                                <span class="badge badge-${p.gender}">${p.gender}</span>
+                                <span class="badge badge-${p.side}">${p.side}</span>
+                                ${!p.active
+                                    ? `<span class="badge badge-blocked">Gesperrt</span>`
+                                    : (seatedAt ? `<span class="badge badge-seated">${escapeHtml(formatSeatName(seatedAt))}</span>` : '')}
+                            </div>
+                            <div class="paddler-meta">
+                                ${formatWeightDisplay(p.weight)} • ${p.height || 175}cm • Kraft ${p.power} • Ausd ${endVal} • Tech ${p.tech} • Erf ${p.exp ?? 5}
+                            </div>
+                            ${p.note ? `<div class="paddler-note">📝 ${escapeHtml(p.note)}</div>` : ''}
+                        </div>
+                        <div class="paddler-actions" onclick="event.stopPropagation();">
+                            <button type="button" class="btn btn-sm ${p.active ? 'btn-danger' : 'btn-success'}" onclick="togglePaddlerBlock('${p.id}')" title="${p.active ? 'Person sperren (nicht vergeben)' : 'Person entsperren'}">
+                                ${p.active ? '🚫 Sperren' : '✓ Frei'}
+                            </button>
+                            <div style="display:flex; gap:0.22rem;">
+                                ${seatedAt ? `<button type="button" class="btn btn-sm btn-danger" title="Nur aus Boot nehmen" onclick="removeSinglePaddlerFromBoat('${p.id}')">Raus</button>` : ''}
+                                <button type="button" class="btn btn-sm" title="Bearbeiten" onclick="editPaddler('${p.id}')">✏️</button>
+                                <button type="button" class="btn btn-sm" title="Löschen" onclick="deletePaddler('${p.id}')">🗑️</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderTelemetryAndPhysics() {
+            const benches = getBenchCount();
+            const allKeys = getAllSeatKeys();
+
+            let totalWeight = 0;
+            let leftWeight = 0;
+            let rightWeight = 0;
+            let bowWeight = 0;
+            let sternWeight = 0;
+            let seatedCount = 0;
+
+            let cntW = 0;
+            let cntM = 0;
+            let cntD = 0;
+
+            let sumPower = 0;
+            let sumEndurance = 0;
+
+            allKeys.forEach(key => {
+                const p = getOccupant(key);
+                if (!p) return;
+                seatedCount++;
+                totalWeight += p.weight;
+
+                if (p.gender === 'W') cntW++;
+                else if (p.gender === 'M') cntM++;
+                else cntD++;
+
+                sumPower += (p.power || 0);
+                sumEndurance += (typeof p.endurance === 'number' ? p.endurance : (p.power || 0));
+
+                if (key.endsWith('_L')) leftWeight += p.weight;
+                else if (key.endsWith('_R')) rightWeight += p.weight;
+                else {
+                    // Trommler & Steuermann halbiert auf beide Seiten
+                    leftWeight += p.weight * 0.5;
+                    rightWeight += p.weight * 0.5;
+                }
+
+                // Längstrimm: vordere Hälfte (Bänke 1..midBench + Trommler) vs. hintere Hälfte
+                const midBench = benches / 2;
+                const match = key.match(/^B(\d+)_(L|R)$/);
+                if (key === 'DRUM') {
+                    bowWeight += p.weight;
+                } else if (key === 'HELM') {
+                    sternWeight += p.weight;
+                } else if (match) {
+                    const bNum = parseInt(match[1], 10);
+                    if (bNum <= midBench) bowWeight += p.weight;
+                    else sternWeight += p.weight;
+                }
+            });
+
+            const totalCapacity = benches * 2 + 2;
+            document.getElementById('kpiTotalWeight').textContent = formatWeightDisplay(totalWeight);
+            document.getElementById('kpiCrewCount').textContent = `${seatedCount} / ${totalCapacity} Plätze besetzt`;
+            document.getElementById('kpiGenderMix').textContent = `${cntW} W / ${cntM} M / ${cntD} D`;
+
+            const avgP = seatedCount > 0 ? (sumPower / seatedCount).toFixed(1).replace('.', ',') : '0,0';
+            const avgE = seatedCount > 0 ? (sumEndurance / seatedCount).toFixed(1).replace('.', ',') : '0,0';
+            document.getElementById('kpiAvgScores').textContent = `Kraft Ø ${avgP} • Ausd Ø ${avgE}`;
+
+            // Seitenverteilung in Prozent
+            const sideSum = leftWeight + rightWeight;
+            const leftPct = sideSum > 0 ? (leftWeight / sideSum) * 100 : 50;
+            const rightPct = sideSum > 0 ? (rightWeight / sideSum) * 100 : 50;
+            const sideDiffKg = Math.abs(leftWeight - rightWeight);
+            const sideDiffPct = Math.abs(leftPct - rightPct);
+
+            document.getElementById('kpiSideSplit').textContent = `${leftPct.toFixed(1).replace('.', ',')}% / ${rightPct.toFixed(1).replace('.', ',')}%`;
+            document.getElementById('kpiSideDiff').textContent = `Differenz: ${formatWeightDisplay(sideDiffKg)}`;
+
+            const sideTextEl = document.getElementById('sideBalanceText');
+            const fillEl = document.getElementById('sideMeterFill');
+            if (sideTextEl && fillEl) {
+                if (sideDiffPct < 0.8) {
+                    sideTextEl.textContent = `Ausgeglichen (${sideDiffPct.toFixed(1).replace('.', ',')}%)`;
+                    fillEl.style.background = '#10b981';
+                } else if (leftPct > rightPct) {
+                    sideTextEl.textContent = `${sideDiffPct.toFixed(1).replace('.', ',')}% mehr Links`;
+                    fillEl.style.background = '#38bdf8';
+                } else {
+                    sideTextEl.textContent = `${sideDiffPct.toFixed(1).replace('.', ',')}% mehr Rechts`;
+                    fillEl.style.background = '#14b8a6';
+                }
+                const barWidth = Math.min(100, Math.max(8, leftPct));
+                fillEl.style.width = `${barWidth}%`;
+                fillEl.style.marginLeft = `0%`;
+            }
+
+            // Längstrimm in Prozent (% Bug / % Heck) & überhöhte Skizze
+            const faSum = bowWeight + sternWeight;
+            const bowPct = faSum > 0 ? (bowWeight / faSum) * 100 : 50;
+            const sternPct = faSum > 0 ? (sternWeight / faSum) * 100 : 50;
+            const targetBowPct = Number(appState.targetBowPct ?? 50);
+
+            document.getElementById('kpiForeAftSplit').textContent = `${bowPct.toFixed(1).replace('.', ',')}% / ${sternPct.toFixed(1).replace('.', ',')}%`;
+            const diffTarget = bowPct - targetBowPct;
+            const faDiffEl = document.getElementById('kpiForeAftDiff');
+            if (faDiffEl) {
+                if (Math.abs(diffTarget) < 0.6) {
+                    faDiffEl.textContent = 'Trimm im Zielbereich';
+                } else if (diffTarget > 0) {
+                    faDiffEl.textContent = `+${diffTarget.toFixed(1).replace('.', ',')}% buglastiger als Ziel`;
+                } else {
+                    faDiffEl.textContent = `${diffTarget.toFixed(1).replace('.', ',')}% hecklastiger als Ziel`;
+                }
+            }
+
+            const pitchLabel = document.getElementById('pitchPercentLabel');
+            if (pitchLabel) {
+                pitchLabel.textContent = `${bowPct.toFixed(1).replace('.', ',')}% Bug / ${sternPct.toFixed(1).replace('.', ',')}% Heck`;
+            }
+
+            const pitchCompare = document.getElementById('pitchTargetCompare');
+            if (pitchCompare) {
+                pitchCompare.textContent = `Ziel-Vorgabe: ${targetBowPct.toFixed(1).replace('.', ',')}% Bug`;
+            }
+
+            // Überhöhte Darstellung (-12° bis +12°), damit Änderungen sofort erkennbar sind
+            const exaggeratedDeg = Math.max(-12, Math.min(12, (bowPct - 50) * 1.4));
+            const pitchGroup = document.getElementById('pitchBoatGroup');
+            if (pitchGroup) {
+                pitchGroup.setAttribute('transform', `rotate(${exaggeratedDeg.toFixed(1)} 55 27)`);
+            }
+
+            // Regatta-Minderheitenquote prüfen
+            const banner = document.getElementById('quotaStatusBanner');
+            if (banner) {
+                if (appState.quotaGender === 'NONE' || (appState.quotaMinCount || 0) <= 0) {
+                    banner.className = 'quota-status-banner quota-ok';
+                    banner.textContent = `Quote: Keine Mindestquote aktiv • Aktuell ${cntW} W / ${cntM} M im Boot`;
+                } else {
+                    const gName = appState.quotaGender === 'W' ? 'Frauen (W)' : 'Männer (M)';
+                    const actual = appState.quotaGender === 'W' ? cntW : cntM;
+                    const req = appState.quotaMinCount;
+                    if (actual >= req) {
+                        banner.className = 'quota-status-banner quota-ok';
+                        banner.textContent = `✓ Quote erfüllt: ${actual} / ${req} ${gName} im Boot`;
+                    } else {
+                        banner.className = 'quota-status-banner quota-warn';
+                        banner.textContent = `⚠️ Quote noch nicht erfüllt: ${actual} / ${req} ${gName} im Boot`;
+                    }
+                }
+            }
+        }
+
+        function renderCalculationBreakdown() {
+            const box = document.getElementById('calculationBreakdown');
+            if (!box) return;
+            const benches = getBenchCount();
+            const targetBow = Number(appState.targetBowPct ?? 50).toFixed(1).replace('.', ',');
+            box.innerHTML = `
+                <div class="formula-line"><strong>Gesamtgewicht:</strong> Summe aller besetzten Sitze (inkl. Trommler &amp; Steuermann).</div>
+                <div class="formula-line"><strong>Seiten-Prozente (% L / % R):</strong> Anteil Links bzw. Rechts am Gesamtgewicht der Seitenplätze (Trommler/Steuer je 50% auf L &amp; R).</div>
+                <div class="formula-line"><strong>Längstrimm (% Bug / % Heck):</strong> Vergleich vordere Bänke (1–${benches / 2} + Trommler) gegen hintere Bänke (${benches / 2 + 1}–${benches} + Steuer). Ziel: <strong>${targetBow}% Bug</strong>.</div>
+                <div class="formula-line"><strong>Auto-Trimm:</strong> Hält Pins (🔒), lässt Gesperrte (🚫) weg, erfüllt die Minderheitenquote und verteilt Kraft, Ausdauer &amp; Gewicht.</div>
+            `;
+        }
+
+        function renderAll() {
+            try {
+                ensureSeatStructure();
+                renderBoatSvg();
+                renderSquadList();
+                renderTelemetryAndPhysics();
+                renderCalculationBreakdown();
+                updateQuickSeatedDropdown();
+            } catch (err) {
+                console.error('DragonTrim Render-Fehler:', err);
+                showToast('Hinweis: Anzeige wurde nach einem Fehler neu aufgebaut.');
+            }
+        }
+
+        /* =====================================================================
+           LOKALER EXPORT / IMPORT (JSON & CSV)
+           ===================================================================== */
+        function openDataModal(mode) {
+            const ta = document.getElementById('dataTransferTextarea');
+            if (ta) {
+                ta.value = mode === 'csv' ? buildCsvString() : JSON.stringify(appState, null, 2);
+            }
+            document.getElementById('dataModal').classList.add('open');
+        }
+
+        function closeDataModal() {
+            document.getElementById('dataModal').classList.remove('open');
+        }
+
+        function buildCsvString() {
+            const header = ['Name', 'Gewicht_kg', 'Geschlecht', 'Seite', 'Groesse_cm', 'Schlagkraft', 'Ausdauer', 'Technik', 'Erfahrung', 'Rolle', 'Aktiv', 'Notiz'];
+            const rows = appState.paddlers.map(p => [
+                p.name,
+                p.weight,
+                p.gender,
+                p.side,
+                p.height || 175,
+                p.power ?? 6,
+                p.endurance ?? p.power ?? 6,
+                p.tech ?? 6,
+                p.exp ?? 5,
+                p.role || 'Paddler',
+                p.active !== false ? 'JA' : 'NEIN',
+                p.note || ''
+            ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(';'));
+            return [header.join(';'), ...rows].join('\n');
+        }
+
+        function downloadBlobFile(content, filename, mimeType) {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        function downloadJsonFile() {
+            downloadBlobFile(JSON.stringify(appState, null, 2), 'dragontrim_lokal_backup.json', 'application/json');
+            showToast('Lokale JSON-Datei heruntergeladen.');
+        }
+
+        function downloadCsvFile() {
+            downloadBlobFile(buildCsvString(), 'dragontrim_kader.csv', 'text/csv;charset=utf-8;');
+            showToast('Lokale CSV-Datei heruntergeladen.');
+        }
+
+        function handleFileImport(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const text = String(e.target.result || '');
+                const ta = document.getElementById('dataTransferTextarea');
+                if (ta) ta.value = text;
+                importFromRawString(text);
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        function applyTextareaImport() {
+            const text = document.getElementById('dataTransferTextarea')?.value || '';
+            importFromRawString(text);
+        }
+
+        function importFromRawString(raw) {
+            const trimmed = raw.trim();
+            if (!trimmed) {
+                showToast('Keine Daten zum Importieren vorhanden.');
+                return;
+            }
+            try {
+                if (trimmed.startsWith('{')) {
+                    const parsed = JSON.parse(trimmed);
+                    appState = {
+                        ...cloneDefaultState(),
+                        ...parsed,
+                        paddlers: Array.isArray(parsed.paddlers) ? parsed.paddlers : [],
+                        seats: parsed.seats && typeof parsed.seats === 'object' ? parsed.seats : {}
+                    };
+                    ensureSeatStructure();
+                    saveState();
+                    syncControlsFromState();
+                    renderAll();
+                    closeDataModal();
+                    showToast('JSON-Daten lokal importiert.');
+                } else {
+                    const lines = trimmed.split(/\r?\n/).filter(l => l.trim().length > 0);
+                    if (lines.length < 2) throw new Error('Zu wenige CSV-Zeilen');
+                    const imported = [];
+                    for (let i = 1; i < lines.length; i++) {
+                        const cols = parseCsvLine(lines[i]);
+                        if (!cols[0]) continue;
+                        imported.push({
+                            id: 'p_imp_' + i + '_' + Date.now().toString(36),
+                            name: cols[0].trim(),
+                            weight: parseFloat(String(cols[1] || '70').replace(',', '.')) || 70,
+                            gender: ['W', 'M', 'D'].includes((cols[2] || '').trim().toUpperCase()) ? cols[2].trim().toUpperCase() : 'W',
+                            side: ['L', 'R', 'B'].includes((cols[3] || '').trim().toUpperCase()) ? cols[3].trim().toUpperCase() : 'B',
+                            height: parseInt(cols[4], 10) || 175,
+                            power: clampScore(cols[5], 6),
+                            endurance: clampScore(cols[6], 6),
+                            tech: clampScore(cols[7], 6),
+                            exp: clampScore(cols[8], 5),
+                            role: (cols[9] || 'Paddler').trim(),
+                            active: !['NEIN', 'NO', 'GESPERRT', 'FALSE', '0'].includes((cols[10] || 'JA').trim().toUpperCase()),
+                            note: (cols[11] || '').trim()
+                        });
+                    }
+                    appState.paddlers = imported;
+                    appState.seats = {};
+                    ensureSeatStructure();
+                    saveState();
+                    renderAll();
+                    closeDataModal();
+                    showToast(`${imported.length} Personen aus CSV lokal importiert.`);
+                }
+            } catch (err) {
+                console.error('Import-Fehler:', err);
+                showToast('Import fehlgeschlagen: Bitte JSON oder CSV prüfen.');
+            }
+        }
+
+        function parseCsvLine(line) {
+            const sep = line.includes(';') ? ';' : ',';
+            const result = [];
+            let current = '';
+            let inQuotes = false;
+            for (let i = 0; i < line.length; i++) {
+                const ch = line[i];
+                if (ch === '"') {
+                    if (inQuotes && line[i + 1] === '"') {
+                        current += '"';
+                        i++;
+                    } else {
+                        inQuotes = !inQuotes;
+                    }
+                } else if (ch === sep && !inQuotes) {
+                    result.push(current);
+                    current = '';
+                } else {
+                    current += ch;
+                }
+            }
+            result.push(current);
+            return result;
+        }
+
+        /* =====================================================================
+           START BEI SEITENAUFRUF
+           ===================================================================== */
+        window.onload = function() {
+            loadState();
+            syncControlsFromState();
+            renderAll();
+        };
+    </script>
+</body>
+</html>
