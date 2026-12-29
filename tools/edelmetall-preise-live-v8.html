@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gold & Silber Kauf-Kompass (Live, Spread-Regler & Preis-Check)</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --header-bg: #0b1120;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --gold-accent: #fbbf24;
+            --gold-soft: rgba(251, 191, 36, 0.12);
+            --silver-accent: #cbd5e1;
+            --silver-soft: rgba(203, 213, 225, 0.12);
+            --border-color: #334155;
+            --status-live: #10b981;
+            --status-warn: #f59e0b;
+            --status-bad: #ef4444;
+            --max-price: #38bdf8;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            padding: 12px 16px;
+            line-height: 1.3;
+            font-size: 13px;
+        }
+        .container {
+            max-width: 1460px;
+            margin: 0 auto;
+        }
+        header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        h1 {
+            font-size: 1.22rem;
+            font-weight: 700;
+        }
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 0.78rem;
+        }
+        .status-box {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 5px 11px;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            font-size: 0.79rem;
+        }
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: var(--status-warn);
+            box-shadow: 0 0 6px var(--status-warn);
+            flex-shrink: 0;
+        }
+        .status-dot.live {
+            background-color: var(--status-live);
+            box-shadow: 0 0 6px var(--status-live);
+        }
+        .status-text strong {
+            color: var(--text-main);
+            margin-right: 5px;
+        }
+        .status-text span {
+            color: var(--text-muted);
+        }
+        .refresh-btn {
+            background-color: #3b82f6;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.77rem;
+        }
+        .refresh-btn:hover { background-color: #2563eb; }
+        .refresh-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        /* Haupt-Umschalter KLEIN vs. GROSS + Filter + Spread-Regler & Preis-Check */
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 10px;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 8px 12px;
+            margin-bottom: 12px;
+            align-items: center;
+        }
+
+        .size-switch {
+            display: inline-flex;
+            background-color: var(--header-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 7px;
+            padding: 3px;
+            gap: 3px;
+        }
+        .switch-btn {
+            background: transparent;
+            color: var(--text-muted);
+            border: none;
+            padding: 6px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.82rem;
+            font-weight: 700;
+            transition: all 0.15s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .switch-btn:hover {
+            color: var(--text-main);
+        }
+        .switch-btn.active {
+            background-color: #3b82f6;
+            color: #ffffff;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.35);
+        }
+        .switch-sub {
+            font-size: 0.71rem;
+            font-weight: 400;
+            opacity: 0.88;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+        .search-input {
+            background-color: var(--header-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 5px 9px;
+            border-radius: 5px;
+            font-size: 0.8rem;
+            width: 165px;
+        }
+        .search-input:focus {
+            outline: none;
+            border-color: #3b82f6;
+        }
+        .pill-btn {
+            background-color: var(--header-bg);
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+            padding: 5px 8px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.76rem;
+            font-weight: 600;
+        }
+        .pill-btn:hover { color: var(--text-main); }
+        .pill-btn.active {
+            background-color: #475569;
+            color: #fff;
+            border-color: #64748b;
+        }
+
+        /* Spread-Schieberegler Box */
+        .spread-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background-color: rgba(11, 17, 32, 0.75);
+            padding: 5px 10px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+        }
+        .spread-label {
+            font-weight: 700;
+            font-size: 0.76rem;
+            color: var(--gold-accent);
+            white-space: nowrap;
+        }
+        .spread-slider-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 135px;
+        }
+        .spread-slider {
+            width: 135px;
+            accent-color: #3b82f6;
+            cursor: pointer;
+            height: 4px;
+        }
+        .spread-ticks {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+        .spread-val-badge {
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 4px;
+            background-color: rgba(59, 130, 246, 0.18);
+            color: #93c5fd;
+            white-space: nowrap;
+            min-width: 98px;
+            text-align: center;
+        }
+        .spread-val-badge.tight {
+            background-color: rgba(16, 185, 129, 0.18);
+            color: #34d399;
+        }
+        .spread-val-badge.wide {
+            background-color: rgba(245, 158, 11, 0.18);
+            color: #fbbf24;
+        }
+        .reset-spread-btn {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            border-radius: 4px;
+            padding: 2px 6px;
+            font-size: 0.7rem;
+            cursor: pointer;
+        }
+        .reset-spread-btn:hover {
+            color: var(--text-main);
+            border-color: #64748b;
+        }
+
+        /* Live Angebot-Check */
+        .checker-box {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+            background-color: rgba(11, 17, 32, 0.75);
+            padding: 5px 9px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+        }
+        .checker-label {
+            font-weight: 700;
+            font-size: 0.77rem;
+            color: var(--max-price);
+        }
+        .checker-select, .checker-input {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 4px 7px;
+            border-radius: 4px;
+            font-size: 0.79rem;
+        }
+        .checker-select { max-width: 200px; }
+        .checker-input { width: 90px; }
+        .checker-result {
+            font-size: 0.77rem;
+            font-weight: 700;
+            padding: 3px 7px;
+            border-radius: 4px;
+            white-space: nowrap;
+        }
+        .res-good { background: rgba(16, 185, 129, 0.18); color: #34d399; }
+        .res-ok { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+        .res-bad { background: rgba(239, 68, 68, 0.18); color: #f87171; }
+        .res-neutral { color: var(--text-muted); font-weight: 400; }
+
+        /* Zwei-Spalten-Layout */
+        .two-col-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            align-items: start;
+        }
+        @media (max-width: 1024px) {
+            .two-col-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .metal-panel {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .panel-header {
+            padding: 7px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .panel-header.gold {
+            background: linear-gradient(90deg, var(--gold-soft), transparent);
+            border-top: 3px solid var(--gold-accent);
+        }
+        .panel-header.silver {
+            background: linear-gradient(90deg, var(--silver-soft), transparent);
+            border-top: 3px solid var(--silver-accent);
+        }
+        .panel-title {
+            font-size: 1rem;
+            font-weight: 700;
+        }
+        .panel-title.gold { color: var(--gold-accent); }
+        .panel-title.silver { color: var(--silver-accent); }
+        .spot-pill {
+            text-align: right;
+            font-size: 0.77rem;
+            color: var(--text-muted);
+        }
+        .spot-pill strong {
+            font-size: 0.9rem;
+            color: var(--text-main);
+            font-variant-numeric: tabular-nums;
+            margin-left: 4px;
+        }
+
+        .table-scroll {
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.81rem;
+        }
+        th {
+            background-color: var(--header-bg);
+            color: var(--text-muted);
+            font-weight: 600;
+            padding: 5px 10px;
+            border-bottom: 1px solid var(--border-color);
+            white-space: nowrap;
+            font-size: 0.71rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+        th.right, td.right {
+            text-align: right;
+        }
+        td {
+            padding: 4px 10px;
+            border-bottom: 1px solid rgba(51, 65, 85, 0.55);
+            vertical-align: middle;
+        }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background-color: rgba(51, 65, 85, 0.45); cursor: pointer; }
+        tr.group-row td {
+            background-color: rgba(15, 23, 42, 0.88);
+            color: var(--text-muted);
+            font-weight: 700;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            padding: 4px 10px;
+            cursor: default;
+        }
+        .item-name {
+            font-weight: 600;
+            color: var(--text-main);
+            white-space: nowrap;
+        }
+        .item-sub {
+            color: var(--text-muted);
+            font-size: 0.73rem;
+            margin-left: 4px;
+            font-weight: 400;
+        }
+        .num {
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+        .spot-val {
+            color: var(--text-muted);
+        }
+        .max-val {
+            font-weight: 700;
+            color: var(--max-price);
+        }
+        .pct-badge {
+            display: inline-block;
+            font-size: 0.7rem;
+            padding: 1px 5px;
+            border-radius: 3px;
+            background-color: rgba(56, 189, 248, 0.14);
+            color: #7dd3fc;
+            margin-left: 4px;
+            font-weight: 500;
+        }
+
+        /* Glossar */
+        .glossary-section {
+            margin-top: 12px;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 10px 14px;
+        }
+        .glossary-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .glossary-header h2 {
+            font-size: 0.94rem;
+            font-weight: 700;
+        }
+        .glossary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 8px;
+        }
+        .term-card {
+            background-color: rgba(15, 23, 42, 0.65);
+            border: 1px solid rgba(51, 65, 85, 0.7);
+            border-radius: 5px;
+            padding: 7px 9px;
+        }
+        .term-title {
+            font-weight: 700;
+            color: var(--gold-accent);
+            font-size: 0.81rem;
+            margin-bottom: 2px;
+        }
+        .term-desc {
+            color: var(--text-muted);
+            font-size: 0.76rem;
+            line-height: 1.35;
+        }
+        .term-desc strong { color: var(--text-main); }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <div>
+            <h1>Gold &amp; Silber Kauf-Kompass</h1>
+            <div class="subtitle">Reiner Materialwert (aktueller Spotkurs) vs. fairer Maximal-Kaufpreis • 1 Feinunze (oz) = 31,10 g</div>
+        </div>
+        <div class="status-box">
+            <div id="statusDot" class="status-dot"></div>
+            <div class="status-text">
+                <strong id="statusTitle">Lade Live-Kurse...</strong>
+                <span id="statusAge">Verbinde...</span>
+            </div>
+            <button id="refreshBtn" class="refresh-btn" onclick="fetchLivePrices()">Aktualisieren</button>
+        </div>
+    </header>
+
+    <!-- HAUPTUMSCHALTER KLEIN vs. GROSS + FILTER + SPREAD-REGLER + ANGEBOTS-CHECK -->
+    <div class="toolbar">
+        <div class="size-switch" role="tablist">
+            <button id="btnSmall" class="switch-btn active" onclick="setSizeMode('small')">
+                Kleine Stückelungen <span class="switch-sub">(bis 1 Feinunze)</span>
+            </button>
+            <button id="btnLarge" class="switch-btn" onclick="setSizeMode('large')">
+                Große Stückelungen <span class="switch-sub">(ab 1 Feinunze)</span>
+            </button>
+        </div>
+
+        <div class="filter-group">
+            <button class="pill-btn active" data-type="all" onclick="setTypeFilter('all', this)">Alle</button>
+            <button class="pill-btn" data-type="barren" onclick="setTypeFilter('barren', this)">Barren</button>
+            <button class="pill-btn" data-type="muenzen" onclick="setTypeFilter('muenzen', this)">Münzen</button>
+            <input type="text" id="searchInput" class="search-input" placeholder="Suchen (z. B. Feinunze, 50 g)..." oninput="applyFilters()">
+        </div>
+
+        <!-- SPREAD-SCHIEBEREGLER (Mitte = 0 = Markt-Standard) -->
+        <div class="spread-box" title="Passt die Händler-Marge über dem reinen Materialwert (bzw. inkl. MwSt.) stufenlos an">
+            <span class="spread-label">Spread / Aufgeld:</span>
+            <div class="spread-slider-wrap">
+                <input type="range" id="spreadSlider" class="spread-slider" min="-50" max="50" step="5" value="0" oninput="onSpreadChange()">
+                <div class="spread-ticks">
+                    <span>-50%</span>
+                    <span>Standard</span>
+                    <span>+50%</span>
+                </div>
+            </div>
+            <span id="spreadBadge" class="spread-val-badge">Standard (0 %)</span>
+            <button class="reset-spread-btn" onclick="resetSpread()" title="Auf Markt-Standard zurücksetzen">Mitte</button>
+        </div>
+
+        <div class="checker-box">
+            <span class="checker-label">Angebots-Check:</span>
+            <select id="checkerSelect" class="checker-select" onchange="evaluateOffer()"></select>
+            <input type="number" id="checkerPrice" class="checker-input" placeholder="Preis in €" step="0.01" oninput="evaluateOffer()">
+            <span id="checkerResult" class="checker-result res-neutral">Preis eingeben</span>
+        </div>
+    </div>
+
+    <!-- ZWEI-SPALTEN-TABELLE -->
+    <div class="two-col-grid">
+        <!-- SPALTE 1: GOLD -->
+        <section class="metal-panel">
+            <div class="panel-header gold">
+                <div class="panel-title gold">GOLD <span style="font-size:0.74rem; font-weight:400; color:var(--text-muted);">(mwSt.-frei)</span></div>
+                <div class="spot-pill">
+                    <span>Spot 1 Feinunze / 1 g:</span>
+                    <strong id="goldHeaderSpot">—</strong>
+                </div>
+            </div>
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Größe &amp; Sorte</th>
+                            <th class="right">Materialwert (Spot)</th>
+                            <th class="right">Max. Kaufpreis</th>
+                        </tr>
+                    </thead>
+                    <tbody id="goldTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SPALTE 2: SILBER -->
+        <section class="metal-panel">
+            <div class="panel-header silver">
+                <div class="panel-title silver">SILBER <span style="font-size:0.74rem; font-weight:400; color:var(--text-muted);">(inkl. 19 % MwSt.)</span></div>
+                <div class="spot-pill">
+                    <span>Spot 1 Feinunze / 1 g:</span>
+                    <strong id="silverHeaderSpot">—</strong>
+                </div>
+            </div>
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Größe &amp; Sorte</th>
+                            <th class="right">Materialwert (Spot)</th>
+                            <th class="right">Max. Kaufpreis</th>
+                        </tr>
+                    </thead>
+                    <tbody id="silverTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <!-- WICHTIGE BEGRIFFE IM EDELMETALLHANDEL -->
+    <section class="glossary-section">
+        <div class="glossary-header">
+            <h2>Gebräuchliche Begriffe im Gold- &amp; Silberhandel</h2>
+            <span style="font-size: 0.75rem; color: var(--text-muted);">Kurz-Lexikon für den Einkauf</span>
+        </div>
+        <div class="glossary-grid">
+            <div class="term-card">
+                <div class="term-title">Feinunze (1 oz / Troy Ounce)</div>
+                <div class="term-desc">Die internationale Standard-Gewichtseinheit für Edelmetalle: <strong>1 Feinunze = exakt 31,1034768 Gramm</strong> (schwerer als die normale Handelsunze mit 28,35 g).</div>
+            </div>
+            <div class="term-card">
+                <div class="term-title">Spotpreis / Spotkurs</div>
+                <div class="term-desc">Der <strong>reine Börsen-Weltmarktpreis</strong> für unverarbeitetes Edelmetall. Er entspricht dem nackten <strong>Materialwert</strong> ohne Prägekosten, Händlergewinn oder Steuern.</div>
+            </div>
+            <div class="term-card">
+                <div class="term-title">Aufgeld (Agio / Premium) &amp; Regler</div>
+                <div class="term-desc">Der Aufschlag über dem Materialwert für Herstellung und Händlermarge. Mit dem <strong>Spread-Regler oben</strong> (Mitte = Markt-Standard) kannst du knappere Top-Angebote (links) oder höhere Händler-Spannen (rechts) simulieren – bei Silber bleibt die gesetzliche <strong>19 % MwSt.</strong> dabei immer erhalten.</div>
+            </div>
+            <div class="term-card">
+                <div class="term-title">Spread (An-/Verkaufsspanne)</div>
+                <div class="term-desc">Die Differenz zwischen dem <strong>Verkaufspreis</strong> (was du beim Händler zahlst) und dem <strong>Ankaufspreis</strong> (was der Händler dir beim Rückkauf auszahlt).</div>
+            </div>
+            <div class="term-card">
+                <div class="term-title">Feingehalt &amp; Karat (999,9 vs. 916,7)</div>
+                <div class="term-desc"><strong>999,9</strong> = 99,99 % Feingold (24 Karat). Ein <strong>1 Feinunze Krügerrand</strong> (916,7er Gold = 22 Karat) enthält durch Kupferzusatz mehr Gesamtgewicht (33,93 g), aber exakt dieselbe <strong>1 Feinunze (31,1 g) Feingold</strong>.</div>
+            </div>
+            <div class="term-card">
+                <div class="term-title">Tube &amp; Masterbox (Silber)</div>
+                <div class="term-desc"><strong>Tube:</strong> Original-Kunststoffröhre der Prägestätte (meist <strong>20 oder 25 Münzen à 1 Feinunze</strong>). <strong>Masterbox:</strong> Versiegelte Großbox mit meist <strong>500 Feinunzen</strong> (20 Tubes à 25 Stück).</div>
+            </div>
+            <div class="term-card">
+                <div class="term-title">Bullionmünzen &amp; CombiBars</div>
+                <div class="term-desc"><strong>Bullionmünzen</strong> (Maple Leaf, Philharmoniker, Britannia) sind klassische Anlagemünzen nahe am Metallwert. <strong>CombiBars (Tafelbarren)</strong> sind Barren mit Sollbruchstellen zum Abbrechen einzelner 1-g- oder 10-g-Stücke.</div>
+            </div>
+            <div class="term-card">
+                <div class="term-title">LBMA-Standard &amp; Steuerregeln</div>
+                <div class="term-desc"><strong>LBMA</strong> garantiert weltweite Handelbarkeit. <strong>Anlagegold</strong> ist in der EU mehrwertsteuerfrei; auf <strong>Silber</strong> fallen in Deutschland <strong>19 % MwSt.</strong> an. Privatverkäufe sind nach 1 Jahr Haltedauer steuerfrei.</div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<script>
+    const OZ_G = 31.1034768;
+
+    const FALLBACK_DATA = {
+        goldEurOz: 3392.00,
+        silverEurOz: 39.70,
+        timestamp: new Date("2026-12-25T23:50:00+01:00").getTime()
+    };
+
+    let currentGoldOzEur = FALLBACK_DATA.goldEurOz;
+    let currentSilverOzEur = FALLBACK_DATA.silverEurOz;
+    let lastDataTimestamp = null;
+    let isCurrentlyFallback = false;
+    let currentSizeMode = 'small';
+    let currentTypeFilter = 'all';
+    let spreadShiftPct = 0; // -50 bis +50 (0 = Standard in der Mitte)
+    let allItemsMap = {};
+
+    function fmtEur(val) {
+        return new Intl.NumberFormat('de-DE', {
+            style: 'currency',
+            currency: 'EUR',
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        }).format(val);
+    }
+
+    function fmtPct(val) {
+        const rounded = Math.round(val * 10) / 10;
+        const str = (rounded % 1 === 0 ? rounded.toFixed(0) : rounded.toFixed(1)).replace('.', ',');
+        return `+${str} %`;
+    }
+
+    // Berechnet den angepassten Faktor anhand des Schiebereglers (-50% bis +50% auf die Händler-Marge).
+    // Bei Silber mit 19% MwSt. bleibt die gesetzliche MwSt. (1.19) fix, nur das Präge-/Händleraufgeld darüber wird skaliert.
+    function calcAdjustedFactor(baseFactor, hasVat) {
+        const scale = 1 + (spreadShiftPct / 100);
+        if (hasVat) {
+            const baseVatPrice = 1.19;
+            const dealerMargin = Math.max(0, baseFactor - baseVatPrice);
+            return baseVatPrice + (dealerMargin * scale);
+        } else {
+            const dealerMargin = Math.max(0, baseFactor - 1.0);
+            return 1.0 + (dealerMargin * scale);
+        }
+    }
+
+    function onSpreadChange() {
+        const slider = document.getElementById('spreadSlider');
+        spreadShiftPct = parseInt(slider.value, 10) || 0;
+        const badge = document.getElementById('spreadBadge');
+
+        if (spreadShiftPct === 0) {
+            badge.className = "spread-val-badge";
+            badge.textContent = "Standard (0 %)";
+        } else if (spreadShiftPct < 0) {
+            badge.className = "spread-val-badge tight";
+            badge.textContent = `Knapper (${spreadShiftPct} %)`;
+        } else {
+            badge.className = "spread-val-badge wide";
+            badge.textContent = `Höher (+${spreadShiftPct} %)`;
+        }
+
+        renderTables(currentGoldOzEur, currentSilverOzEur);
+    }
+
+    function resetSpread() {
+        document.getElementById('spreadSlider').value = 0;
+        onSpreadChange();
+    }
+
+    function updateAgeIndicator() {
+        const ageEl = document.getElementById('statusAge');
+        if (!lastDataTimestamp) return;
+
+        const now = Date.now();
+        const diffSec = Math.max(0, Math.floor((now - lastDataTimestamp) / 1000));
+        const d = new Date(lastDataTimestamp);
+        const timeStr = d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        const dateStr = d.toLocaleDateString('de-DE');
+
+        let ageText = "";
+        if (diffSec < 60) {
+            ageText = `vor ${diffSec} Sek. (${timeStr})`;
+        } else if (diffSec < 3600) {
+            ageText = `vor ${Math.floor(diffSec / 60)} Min. (${timeStr})`;
+        } else if (diffSec < 86400) {
+            ageText = `${dateStr}, ${timeStr} Uhr (vor ${Math.floor(diffSec / 3600)} Std.)`;
+        } else {
+            ageText = `${dateStr}, ${timeStr} Uhr (vor ${Math.floor(diffSec / 86400)} Tagen)`;
+        }
+
+        const day = new Date().getDay();
+        if ((day === 0 || day === 6) && !isCurrentlyFallback) {
+            ageText += " • Wochenend-Kurs";
+        }
+        ageEl.textContent = ageText;
+    }
+
+    function getCatalogData() {
+        const goldSections = [
+            {
+                group: "Goldbarren (999,9 Feingold – LBMA)",
+                type: "barren",
+                vat: false,
+                items: [
+                    // KLEIN
+                    { id: "g_b_05", size: "small", name: "0,5 g Barren", sub: "Mini-Barren / Geschenk", grams: 0.5, factor: 1.15 },
+                    { id: "g_b_1", size: "small", name: "1 g Barren", sub: "Heraeus, Degussa, Umicore", grams: 1, factor: 1.075 },
+                    { id: "g_b_2", size: "small", name: "2 g Barren", sub: "Geprägt im Blister", grams: 2, factor: 1.060 },
+                    { id: "g_b_25", size: "small", name: "2,5 g Barren", sub: "Geprägt im Blister", grams: 2.5, factor: 1.052 },
+                    { id: "g_b_5", size: "small", name: "5 g Barren", sub: "Geprägt im Blister", grams: 5, factor: 1.038 },
+                    { id: "g_b_10", size: "small", name: "10 g Barren", sub: "Beliebte Einstiegsgröße", grams: 10, factor: 1.026 },
+                    { id: "g_b_15", size: "small", name: "15 g Barren", sub: "Geprägt (z. B. Valcambi)", grams: 15, factor: 1.023 },
+                    { id: "g_b_20", size: "small", name: "20 g Barren", sub: "Geprägt im Blister", grams: 20, factor: 1.021 },
+                    { id: "g_b_10x1", size: "small", name: "10 × 1 g CombiBar", sub: "Tafelbarren (teilbar)", grams: 10, factor: 1.065 },
+                    { id: "g_b_20x1", size: "small", name: "20 × 1 g CombiBar", sub: "Tafelbarren (teilbar)", grams: 20, factor: 1.055 },
+                    // STANDARD (beide)
+                    { id: "g_b_1oz", size: "both", name: "1 Feinunze (31,10 g) Barren", sub: "1 oz Weltweiter Standard", grams: OZ_G, factor: 1.018 },
+                    // GROSS
+                    { id: "g_b_50x1", size: "large", name: "50 × 1 g CombiBar", sub: "Tafelbarren (teilbar)", grams: 50, factor: 1.045 },
+                    { id: "g_b_50", size: "large", name: "50 g Barren", sub: "Geprägt oder gegossen", grams: 50, factor: 1.015 },
+                    { id: "g_b_100", size: "large", name: "100 g Barren", sub: "Gegossen (sehr beliebt)", grams: 100, factor: 1.012 },
+                    { id: "g_b_250", size: "large", name: "250 g Barren", sub: "Gegossen (LBMA)", grams: 250, factor: 1.010 },
+                    { id: "g_b_500", size: "large", name: "500 g Barren", sub: "Gegossen (LBMA)", grams: 500, factor: 1.009 },
+                    { id: "g_b_1000", size: "large", name: "1 kg (1.000 g) Barren", sub: "Gegossen (Großanlage)", grams: 1000, factor: 1.008 }
+                ]
+            },
+            {
+                group: "Goldmünzen (Anlageklassiker – Bullion)",
+                type: "muenzen",
+                vat: false,
+                items: [
+                    // KLEIN
+                    { id: "g_m_05g", size: "small", name: "0,5 g Goldmünze", sub: "Känguru, Panda, Arche Noah", grams: 0.5, factor: 1.18 },
+                    { id: "g_m_1_25", size: "small", name: "1/25 Feinunze (1,24 g)", sub: "Philharmoniker, Maple Leaf", grams: OZ_G / 25, factor: 1.13 },
+                    { id: "g_m_1_20", size: "small", name: "1/20 Feinunze (1,55 g)", sub: "Känguru, Panda, Libertad", grams: OZ_G / 20, factor: 1.11 },
+                    { id: "g_m_1_10", size: "small", name: "1/10 Feinunze (3,11 g)", sub: "Krügerrand, Maple, Philh., Brit.", grams: OZ_G / 10, factor: 1.08 },
+                    { id: "g_m_1_4", size: "small", name: "1/4 Feinunze (7,78 g)", sub: "Krügerrand, Maple, Britannia", grams: OZ_G / 4, factor: 1.052 },
+                    { id: "g_m_1_2", size: "small", name: "1/2 Feinunze (15,55 g)", sub: "Krügerrand, Maple, Känguru", grams: OZ_G / 2, factor: 1.036 },
+                    // STANDARD (beide)
+                    { id: "g_m_1oz", size: "both", name: "1 Feinunze Standard (31,10 g)", sub: "1 oz Krügerrand, Maple, Philh., Brit.", grams: OZ_G, factor: 1.022 },
+                    { id: "g_m_1oz_p", size: "both", name: "1 Feinunze Premium (31,10 g)", sub: "1 oz American Eagle, Buffalo, Lunar", grams: OZ_G, factor: 1.035 },
+                    // GROSS
+                    { id: "g_m_2oz", size: "large", name: "2 Feinunzen (62,21 g)", sub: "2 oz Queen's / Tudor Beasts, Känguru", grams: OZ_G * 2, factor: 1.045 },
+                    { id: "g_m_5oz", size: "large", name: "5 Feinunzen (155,52 g)", sub: "5 oz Libertad, Arche Noah, Lunar", grams: OZ_G * 5, factor: 1.050 },
+                    { id: "g_m_10oz", size: "large", name: "10 Feinunzen (311,03 g)", sub: "10 oz Känguru, Lunar (Perth Mint)", grams: OZ_G * 10, factor: 1.035 },
+                    { id: "g_m_1kg", size: "large", name: "1 kg Goldmünze (1.000 g)", sub: "Känguru, Lunar, Arche Noah", grams: 1000, factor: 1.022 }
+                ]
+            },
+            {
+                group: "Handelsgoldmünzen (teilw. nahe Spot)",
+                type: "muenzen",
+                vat: false,
+                items: [
+                    { id: "g_h_10f", size: "small", name: "10 Francs Vreneli / Napoleon", sub: "2,90 g fein (900er)", grams: 2.903, factor: 1.065 },
+                    { id: "g_h_duk1", size: "small", name: "1 Dukat Österreich", sub: "3,44 g fein (986er)", grams: 3.442, factor: 1.05 },
+                    { id: "g_h_20f", size: "small", name: "20 Francs Vreneli / Marianne", sub: "5,81 g fein (900er)", grams: 5.806, factor: 1.035 },
+                    { id: "g_h_20m", size: "small", name: "20 Mark Kaiserreich", sub: "7,17 g fein (900er)", grams: 7.168, factor: 1.055 },
+                    { id: "g_h_sov", size: "small", name: "1 Sovereign UK", sub: "7,32 g fein (916,7er)", grams: 7.322, factor: 1.035 },
+                    { id: "g_h_duk4", size: "small", name: "4 Dukaten Österreich", sub: "13,77 g fein (986er)", grams: 13.768, factor: 1.045 },
+                    { id: "g_h_100k", size: "both", name: "100 Kronen Österreich (NP)", sub: "30,49 g fein (900er)", grams: 30.487, factor: 1.018 },
+                    { id: "g_h_50p", size: "large", name: "50 Pesos Mexiko Centenario", sub: "37,50 g fein (900er)", grams: 37.50, factor: 1.038 }
+                ]
+            }
+        ];
+
+        const silverSections = [
+            {
+                group: "Silbermünzen (999 / 999,9 – inkl. MwSt.)",
+                type: "muenzen",
+                vat: true,
+                items: [
+                    // KLEIN
+                    { id: "s_m_1g", size: "small", name: "1 g Silbermünze", sub: "Panda, Maplegram (Sammler/Geschenk)", grams: 1, factor: 2.90 },
+                    { id: "s_m_1_20", size: "small", name: "1/20 Feinunze (1,55 g)", sub: "Libertad (Banco de México)", grams: OZ_G / 20, factor: 2.15 },
+                    { id: "s_m_1_10", size: "small", name: "1/10 Feinunze (3,11 g)", sub: "Britannia, Koala, Kookaburra", grams: OZ_G / 10, factor: 1.75 },
+                    { id: "s_m_1_4", size: "small", name: "1/4 Feinunze (7,78 g)", sub: "Arche Noah, Britannia, Libertad", grams: OZ_G / 4, factor: 1.52 },
+                    { id: "s_m_1_2", size: "small", name: "1/2 Feinunze (15,55 g)", sub: "Arche Noah, Känguru, Lunar, Maple", grams: OZ_G / 2, factor: 1.40 },
+                    { id: "s_m_3_4", size: "small", name: "3/4 Feinunze (23,33 g)", sub: "Kanada (z. B. Wolf, Eule, Bighorn)", grams: OZ_G * 0.75, factor: 1.36 },
+                    // STANDARD (beide)
+                    { id: "s_m_1oz", size: "both", name: "1 Feinunze Standard (31,10 g)", sub: "1 oz Maple, Philh., Brit., Känguru", grams: OZ_G, factor: 1.28 },
+                    { id: "s_m_1oz_k", size: "both", name: "1 Feinunze Krugerrand (31,10 g)", sub: "1 oz Rand Refinery", grams: OZ_G, factor: 1.29 },
+                    { id: "s_m_1oz_e", size: "both", name: "1 Feinunze American Eagle", sub: "1 oz US Mint (Sammleraufschlag)", grams: OZ_G, factor: 1.36 },
+                    // GROSS
+                    { id: "s_m_1_5oz", size: "large", name: "1,5 Feinunzen (46,66 g)", sub: "1,5 oz Kanada (Polarbär, Falke)", grams: OZ_G * 1.5, factor: 1.33 },
+                    { id: "s_m_2oz", size: "large", name: "2 Feinunzen (62,21 g)", sub: "2 oz Queen's / Tudor Beasts, Lunar", grams: OZ_G * 2, factor: 1.32 },
+                    { id: "s_m_5oz", size: "large", name: "5 Feinunzen (155,52 g)", sub: "5 oz Arche Noah, Libertad, Lunar", grams: OZ_G * 5, factor: 1.31 },
+                    { id: "s_m_10oz", size: "large", name: "10 Feinunzen (311,03 g)", sub: "10 oz Kookaburra, Koala, Britannia", grams: OZ_G * 10, factor: 1.29 },
+                    { id: "s_m_20oz_t", size: "large", name: "Tube 20 × 1 Feinunze (622,1 g)", sub: "Original-Tube (Philharmoniker, Eagle)", grams: OZ_G * 20, factor: 1.275 },
+                    { id: "s_m_25oz_t", size: "large", name: "Tube 25 × 1 Feinunze (777,6 g)", sub: "Original-Tube (Maple Leaf, Känguru)", grams: OZ_G * 25, factor: 1.27 },
+                    { id: "s_m_1kg", size: "large", name: "1 kg Silbermünze (1.000 g)", sub: "Kookaburra, Koala, Arche Noah", grams: 1000, factor: 1.265 },
+                    { id: "s_m_5kg", size: "large", name: "5 kg Silbermünze (5.000 g)", sub: "Arche Noah (Großmünze)", grams: 5000, factor: 1.28 },
+                    { id: "s_m_500oz", size: "large", name: "Masterbox 500 Feinunzen (15,55 kg)", sub: "Versiegelte Großbox (20 Tubes)", grams: OZ_G * 500, factor: 1.255 }
+                ]
+            },
+            {
+                group: "Silberbarren (999 – inkl. 19 % MwSt.)",
+                type: "barren",
+                vat: true,
+                items: [
+                    // KLEIN
+                    { id: "s_b_1", size: "small", name: "1 g Barren", sub: "Mini-Barren (sehr hohe Prägekosten)", grams: 1, factor: 2.80 },
+                    { id: "s_b_25", size: "small", name: "2,5 g Barren", sub: "Geprägt im Blister", grams: 2.5, factor: 2.20 },
+                    { id: "s_b_5", size: "small", name: "5 g Barren", sub: "Heraeus, Degussa, Valcambi", grams: 5, factor: 1.85 },
+                    { id: "s_b_10", size: "small", name: "10 g Barren", sub: "Geprägt im Blister", grams: 10, factor: 1.65 },
+                    { id: "s_b_20", size: "small", name: "20 g Barren", sub: "Geprägt im Blister", grams: 20, factor: 1.52 },
+                    { id: "s_b_10x1", size: "small", name: "10 × 1 g CombiBar", sub: "Tafelbarren (teilbar)", grams: 10, factor: 2.10 },
+                    { id: "s_b_100x1", size: "small", name: "100 × 1 g CombiBar", sub: "Tafelbarren (teilbar)", grams: 100, factor: 1.65 },
+                    // STANDARD (beide)
+                    { id: "s_b_1oz", size: "both", name: "1 Feinunze (31,10 g) Barren", sub: "1 oz Geprägt", grams: OZ_G, factor: 1.38 },
+                    // GROSS
+                    { id: "s_b_50", size: "large", name: "50 g Barren", sub: "Heraeus, Degussa, Umicore", grams: 50, factor: 1.40 },
+                    { id: "s_b_10x10", size: "large", name: "10 × 10 g CombiBar", sub: "Tafelbarren (100 g teilbar)", grams: 100, factor: 1.46 },
+                    { id: "s_b_100", size: "large", name: "100 g Barren", sub: "Geprägt im Blister", grams: 100, factor: 1.35 },
+                    { id: "s_b_250", size: "large", name: "250 g Barren", sub: "Gegossen / Geprägt", grams: 250, factor: 1.30 },
+                    { id: "s_b_500", size: "large", name: "500 g Barren", sub: "Gegossen (LBMA)", grams: 500, factor: 1.275 },
+                    { id: "s_b_1kg", size: "large", name: "1 kg Barren (1.000 g)", sub: "Gegossen (Standardgröße)", grams: 1000, factor: 1.245 },
+                    { id: "s_b_100oz", size: "large", name: "100 Feinunzen (3.110 g) Barren", sub: "100 oz Gegossen (International)", grams: OZ_G * 100, factor: 1.235 },
+                    { id: "s_b_5kg", size: "large", name: "5 kg Barren (5.000 g)", sub: "Gegossen", grams: 5000, factor: 1.23 },
+                    { id: "s_b_15kg", size: "large", name: "15 kg Barren (15.000 g)", sub: "Gegossen (Großbarren)", grams: 15000, factor: 1.22 }
+                ]
+            },
+            {
+                group: "Münzbarren & Gedenkmünzen",
+                type: "muenzen",
+                vat: false, // Umlauf-/Gedenkmünzen oft differenzbesteuert / privat nahe Spot; Münzbarren haben vat:true pro Item
+                items: [
+                    // KLEIN
+                    { id: "s_g_5rm", size: "small", name: "5 Reichsmark (1934–39)", sub: "12,50 g fein (900er Silber)", grams: 12.50, factor: 1.16, vat: false },
+                    { id: "s_g_5dm", size: "small", name: "5 DM Silberadler (1951–74)", sub: "7,00 g fein (625er Silber)", grams: 7.0, factor: 1.15, vat: false },
+                    { id: "s_g_10dm1", size: "small", name: "10 DM (1972–1997)", sub: "9,69 g fein (625er Silber)", grams: 9.69, factor: 1.14, vat: false },
+                    { id: "s_g_10dm2", size: "small", name: "10 DM (1998–2001)", sub: "14,34 g fein (925er Sterling)", grams: 14.34, factor: 1.14, vat: false },
+                    { id: "s_g_10eur", size: "small", name: "10 Euro (2002–2010)", sub: "16,65 g fein (925er Sterling)", grams: 16.65, factor: 1.14, vat: false },
+                    { id: "s_g_20eur", size: "small", name: "20 Euro (ab 2016)", sub: "16,65 g fein (925er Sterling)", grams: 16.65, factor: 1.16, vat: false },
+                    // GROSS
+                    { id: "s_mb_100", size: "large", name: "100 g Münzbarren", sub: "Cook Islands, Fiji, Niue", grams: 100, factor: 1.33, vat: true },
+                    { id: "s_mb_250", size: "large", name: "250 g Münzbarren", sub: "Cook Islands, Fiji, Niue", grams: 250, factor: 1.28, vat: true },
+                    { id: "s_mb_500", size: "large", name: "500 g Münzbarren", sub: "Cook Islands, Fiji, Niue", grams: 500, factor: 1.26, vat: true },
+                    { id: "s_mb_1kg", size: "large", name: "1 kg Münzbarren", sub: "Cook Islands, Fiji, Niue", grams: 1000, factor: 1.24, vat: true },
+                    { id: "s_mb_5kg", size: "large", name: "5 kg Münzbarren", sub: "Cook Islands, Fiji, Niue", grams: 5000, factor: 1.225, vat: true }
+                ]
+            }
+        ];
+
+        return { goldSections, silverSections };
+    }
+
+    function renderTables(goldOzEur, silverOzEur) {
+        currentGoldOzEur = goldOzEur;
+        currentSilverOzEur = silverOzEur;
+
+        const goldG = goldOzEur / OZ_G;
+        const silverG = silverOzEur / OZ_G;
+
+        document.getElementById('goldHeaderSpot').textContent = `${fmtEur(goldOzEur)} / ${fmtEur(goldG)}`;
+        document.getElementById('silverHeaderSpot').textContent = `${fmtEur(silverOzEur)} / ${fmtEur(silverG)}`;
+
+        const { goldSections, silverSections } = getCatalogData();
+
+        allItemsMap = {};
+        const selectEl = document.getElementById('checkerSelect');
+        const prevSelected = selectEl.value;
+        selectEl.innerHTML = "";
+
+        function buildRows(sections, gramSpot, metalLabel) {
+            let html = "";
+            const optGroup = document.createElement('optgroup');
+            optGroup.label = metalLabel;
+
+            for (const sec of sections) {
+                html += `<tr class="group-row" data-group="${sec.type}"><td colspan="3">${sec.group}</td></tr>`;
+                for (const item of sec.items) {
+                    const hasVat = (item.vat !== undefined) ? item.vat : sec.vat;
+                    const adjFactor = calcAdjustedFactor(item.factor, hasVat);
+                    const spotTotal = item.grams * gramSpot;
+                    const maxBuy = spotTotal * adjFactor;
+                    const pctOverSpot = (adjFactor - 1) * 100;
+
+                    allItemsMap[item.id] = {
+                        label: `${metalLabel}: ${item.name}`,
+                        spot: spotTotal,
+                        max: maxBuy
+                    };
+
+                    const opt = document.createElement('option');
+                    opt.value = item.id;
+                    opt.textContent = `${metalLabel} – ${item.name}`;
+                    optGroup.appendChild(opt);
+
+                    html += `
+                        <tr class="data-row"
+                            data-type="${sec.type}"
+                            data-size="${item.size}"
+                            data-search="${(item.name + ' ' + item.sub).toLowerCase()}"
+                            onclick="selectForCheck('${item.id}')">
+                            <td>
+                                <span class="item-name">${item.name}</span>
+                                <span class="item-sub">${item.sub}</span>
+                            </td>
+                            <td class="num right spot-val">${fmtEur(spotTotal)}</td>
+                            <td class="num right">
+                                <span class="max-val">${fmtEur(maxBuy)}</span>
+                                <span class="pct-badge">${fmtPct(pctOverSpot)}</span>
+                            </td>
+                        </tr>
+                    `;
+                }
+            }
+            selectEl.appendChild(optGroup);
+            return html;
+        }
+
+        document.getElementById('goldTableBody').innerHTML = buildRows(goldSections, goldG, "Gold");
+        document.getElementById('silverTableBody').innerHTML = buildRows(silverSections, silverG, "Silber");
+
+        if (prevSelected && allItemsMap[prevSelected]) {
+            selectEl.value = prevSelected;
+        } else {
+            selectEl.value = "g_m_1oz";
+        }
+        applyFilters();
+        evaluateOffer();
+    }
+
+    function selectForCheck(itemId) {
+        const selectEl = document.getElementById('checkerSelect');
+        selectEl.value = itemId;
+        const inputEl = document.getElementById('checkerPrice');
+        inputEl.focus();
+        evaluateOffer();
+    }
+
+    function evaluateOffer() {
+        const itemId = document.getElementById('checkerSelect').value;
+        const rawVal = document.getElementById('checkerPrice').value;
+        const resEl = document.getElementById('checkerResult');
+        const item = allItemsMap[itemId];
+
+        if (!item || !rawVal || parseFloat(rawVal) <= 0) {
+            resEl.className = "checker-result res-neutral";
+            resEl.textContent = item ? `Max: ${fmtEur(item.max)}` : "Preis eingeben";
+            return;
+        }
+
+        const offer = parseFloat(rawVal);
+        const diffMax = offer - item.max;
+        const diffSpotPct = ((offer - item.spot) / item.spot) * 100;
+
+        if (offer <= item.max) {
+            resEl.className = "checker-result res-good";
+            resEl.textContent = `FAIR! ${fmtEur(Math.abs(diffMax))} unter Max (+${diffSpotPct.toFixed(1).replace('.', ',')} %)`;
+        } else if (offer <= item.max * 1.03) {
+            resEl.className = "checker-result res-ok";
+            resEl.textContent = `KNAPP (+${fmtEur(diffMax)} über Max / +${diffSpotPct.toFixed(1).replace('.', ',')} %)`;
+        } else {
+            resEl.className = "checker-result res-bad";
+            resEl.textContent = `ZU TEUER (+${fmtEur(diffMax)} über Max / +${diffSpotPct.toFixed(1).replace('.', ',')} %)`;
+        }
+    }
+
+    function setSizeMode(mode) {
+        currentSizeMode = mode;
+        document.getElementById('btnSmall').classList.toggle('active', mode === 'small');
+        document.getElementById('btnLarge').classList.toggle('active', mode === 'large');
+        applyFilters();
+    }
+
+    function setTypeFilter(typeName, btnEl) {
+        currentTypeFilter = typeName;
+        document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+        btnEl.classList.add('active');
+        applyFilters();
+    }
+
+    function applyFilters() {
+        const query = document.getElementById('searchInput').value.trim().toLowerCase();
+
+        document.querySelectorAll('tbody').forEach(tbody => {
+            const rows = Array.from(tbody.querySelectorAll('tr'));
+            let currentGroupRow = null;
+            let visibleInGroup = 0;
+
+            rows.forEach(row => {
+                if (row.classList.contains('group-row')) {
+                    if (currentGroupRow) {
+                        currentGroupRow.style.display = visibleInGroup > 0 ? '' : 'none';
+                    }
+                    currentGroupRow = row;
+                    visibleInGroup = 0;
+                } else {
+                    const rowSize = row.dataset.size;
+                    const matchSize = (rowSize === 'both') || (rowSize === currentSizeMode);
+
+                    const matchType =
+                        currentTypeFilter === 'all' ||
+                        row.dataset.type === currentTypeFilter;
+
+                    const matchSearch = !query || row.dataset.search.includes(query);
+
+                    if (matchSize && matchType && matchSearch) {
+                        row.style.display = '';
+                        visibleInGroup++;
+                    } else {
+                        row.style.display = 'none';
+                    }
+                }
+            });
+
+            if (currentGroupRow) {
+                currentGroupRow.style.display = visibleInGroup > 0 ? '' : 'none';
+            }
+        });
+    }
+
+    async function fetchLivePrices() {
+        const btn = document.getElementById('refreshBtn');
+        const dot = document.getElementById('statusDot');
+        const title = document.getElementById('statusTitle');
+
+        btn.disabled = true;
+        btn.textContent = "Lädt...";
+
+        try {
+            const [goldRes, silverRes, fxRes] = await Promise.all([
+                fetch('https://api.gold-api.com/price/XAU'),
+                fetch('https://api.gold-api.com/price/XAG'),
+                fetch('https://open.er-api.com/v6/latest/USD')
+            ]);
+
+            if (!goldRes.ok || !silverRes.ok || !fxRes.ok) {
+                throw new Error("API-Fehler");
+            }
+
+            const goldData = await goldRes.json();
+            const silverData = await silverRes.json();
+            const fxData = await fxRes.json();
+
+            const usdToEur = fxData.rates.EUR;
+            const goldEurOz = goldData.price * usdToEur;
+            const silverEurOz = silverData.price * usdToEur;
+
+            lastDataTimestamp = goldData.updatedAt ? new Date(goldData.updatedAt).getTime() : Date.now();
+            isCurrentlyFallback = false;
+
+            dot.className = "status-dot live";
+            title.textContent = "Live-Kurse aktiv";
+            renderTables(goldEurOz, silverEurOz);
+            updateAgeIndicator();
+        } catch (e) {
+            lastDataTimestamp = FALLBACK_DATA.timestamp;
+            isCurrentlyFallback = true;
+
+            dot.className = "status-dot";
+            title.textContent = "Offline / Referenzkurse";
+            renderTables(FALLBACK_DATA.goldEurOz, FALLBACK_DATA.silverEurOz);
+            updateAgeIndicator();
+        } finally {
+            btn.disabled = false;
+            btn.textContent = "Aktualisieren";
+        }
+    }
+
+    fetchLivePrices();
+    setInterval(updateAgeIndicator, 1000);
+</script>
+</body>
+</html>
